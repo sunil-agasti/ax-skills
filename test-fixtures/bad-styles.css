@@ -1,0 +1,50 @@
+/* CC-001: low contrast text */
+.bad-contrast {
+  color: #777;
+  background-color: #999;
+}
+
+/* TYP-002: font too small */
+.tiny-text {
+  font-size: 8px;
+}
+
+/* TYP-003: input font too small */
+input {
+  font-size: 12px;
+}
+
+/* TYP-004: thin font weight */
+.thin-text {
+  font-weight: 100;
+}
+
+/* TYP-005: justified text */
+.justified {
+  text-align: justify;
+}
+
+/* TYP-006: italic on block */
+p.italic-block {
+  font-style: italic;
+}
+
+/* TYP-007: uppercase on block */
+div.all-caps {
+  text-transform: uppercase;
+}
+
+/* KF-002: focus outline removed */
+button:focus {
+  outline: none;
+}
+
+a:focus-visible {
+  outline: 0;
+}
+
+/* TT-001: small touch target */
+button.tiny {
+  width: 16px;
+  height: 16px;
+}

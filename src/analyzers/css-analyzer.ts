@@ -1,0 +1,320 @@
+import postcss, { Root, Declaration, Rule as CssRule } from 'postcss';
+import { Analyzer, AnalyzerContext, AnalyzerResult } from './types.js';
+import { Violation, FileType } from '../rules/types.js';
+import { calculateContrast, parseFontSize, isCssColor, isLargeText } from '../utils/color.js';
+
+const INTERACTIVE_SELECTORS = ['input', 'select', 'textarea', 'button', 'a', '[type="submit"]'];
+const BLOCK_SELECTORS = ['p', 'div', 'section', 'article', 'main', 'aside', 'blockquote', 'li', 'td', 'th'];
+
+export class CssAnalyzer implements Analyzer {
+  name = 'css-analyzer';
+  supportedTypes: FileType[] = ['css', 'scss', 'less'];
+
+  async analyze(ctx: AnalyzerContext): Promise<AnalyzerResult> {
+    const start = Date.now();
+    const violations: Violation[] = [];
+
+    let root: Root;
+    try {
+      root = postcss.parse(ctx.fileContent, { from: ctx.filePath });
+    } catch {
+      return { filePath: ctx.filePath, fileType: ctx.fileType, violations, analysisTimeMs: Date.now() - start };
+    }
+
+    root.walkRules((rule) => {
+      const selector = rule.selector;
+      const line = rule.source?.start?.line ?? 0;
+
+      const declarations = new Map<string, { value: string; line: number }>();
+      rule.walkDecls((decl) => {
+        declarations.set(decl.prop, { value: decl.value, line: decl.source?.start?.line ?? line });
+      });
+
+      this.checkColorContrast(selector, declarations, ctx, violations);
+      this.checkFontSize(selector, declarations, ctx, violations);
+      this.checkInputFontSize(selector, declarations, ctx, violations);
+      this.checkFontWeight(selector, declarations, ctx, violations);
+      this.checkTextJustify(selector, declarations, ctx, violations);
+      this.checkItalicBlocks(selector, declarations, ctx, violations);
+      this.checkAllCaps(selector, declarations, ctx, violations);
+      this.checkFocusOutline(selector, declarations, ctx, violations);
+      this.checkTouchTargets(selector, declarations, ctx, violations);
+    });
+
+    return { filePath: ctx.filePath, fileType: ctx.fileType, violations, analysisTimeMs: Date.now() - start };
+  }
+
+  private checkColorContrast(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const color = decls.get('color');
+    const bg = decls.get('background-color') ?? decls.get('background');
+
+    if (!color || !bg) return;
+    if (color.value.includes('var(') || bg.value.includes('var(')) return;
+    if (!isCssColor(color.value) || !isCssColor(bg.value)) return;
+
+    const result = calculateContrast(color.value, bg.value);
+    if (!result) return;
+
+    const fontSize = decls.get('font-size');
+    const fontWeight = decls.get('font-weight');
+    const sizePx = fontSize ? parseFontSize(fontSize.value) : null;
+    const isBold = fontWeight
+      ? parseInt(fontWeight.value) >= 700 || fontWeight.value === 'bold'
+      : false;
+    const large = sizePx ? isLargeText(sizePx, isBold) : false;
+
+    if (large) {
+      if (!result.passesLargeText) {
+        violations.push({
+          ruleId: 'CC-002',
+          severity: 'MUST',
+          file: ctx.filePath,
+          line: color.line,
+          column: 0,
+          message: `Large text contrast ratio ${result.ratio}:1 is below 3:1 minimum (${selector})`,
+          snippet: `color: ${color.value}; background: ${bg.value}`,
+          suggestion: 'Increase contrast to at least 3:1 for large text',
+          autoFixAvailable: false,
+        });
+      }
+    } else {
+      if (!result.passesNormalText) {
+        violations.push({
+          ruleId: 'CC-001',
+          severity: 'MUST',
+          file: ctx.filePath,
+          line: color.line,
+          column: 0,
+          message: `Text contrast ratio ${result.ratio}:1 is below 4.5:1 minimum (${selector})`,
+          snippet: `color: ${color.value}; background: ${bg.value}`,
+          suggestion: 'Increase contrast to at least 4.5:1 for normal text',
+          autoFixAvailable: false,
+        });
+      }
+    }
+  }
+
+  private checkFontSize(
+    _selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const fontSize = decls.get('font-size');
+    if (!fontSize) return;
+
+    const px = parseFontSize(fontSize.value);
+    if (px !== null && px < 10) {
+      violations.push({
+        ruleId: 'TYP-002',
+        severity: 'MUST',
+        file: ctx.filePath,
+        line: fontSize.line,
+        column: 0,
+        message: `font-size ${fontSize.value} is below 10px minimum`,
+        snippet: `font-size: ${fontSize.value}`,
+        suggestion: 'Increase font-size to at least 10px (12px recommended)',
+        autoFixAvailable: true,
+      });
+    }
+  }
+
+  private checkInputFontSize(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const isInputSelector = ['input', 'select', 'textarea'].some(
+      (s) => selector.includes(s),
+    );
+    if (!isInputSelector) return;
+
+    const fontSize = decls.get('font-size');
+    if (!fontSize) return;
+
+    const px = parseFontSize(fontSize.value);
+    if (px !== null && px < 16) {
+      violations.push({
+        ruleId: 'TYP-003',
+        severity: 'SHOULD',
+        file: ctx.filePath,
+        line: fontSize.line,
+        column: 0,
+        message: `Form input font-size ${fontSize.value} is below 16px (may trigger iOS zoom)`,
+        snippet: `font-size: ${fontSize.value}`,
+        suggestion: 'Set font-size to at least 16px on form inputs to prevent iOS zoom',
+        autoFixAvailable: true,
+      });
+    }
+  }
+
+  private checkFontWeight(
+    _selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const fontWeight = decls.get('font-weight');
+    if (!fontWeight) return;
+
+    const numWeight = parseInt(fontWeight.value);
+    if (!isNaN(numWeight) && numWeight < 200 && numWeight > 0) {
+      violations.push({
+        ruleId: 'TYP-004',
+        severity: 'SHOULD',
+        file: ctx.filePath,
+        line: fontWeight.line,
+        column: 0,
+        message: `font-weight ${fontWeight.value} is below 200 minimum`,
+        snippet: `font-weight: ${fontWeight.value}`,
+        suggestion: 'Use font-weight of 200 or higher for readability',
+        autoFixAvailable: true,
+      });
+    }
+  }
+
+  private checkTextJustify(
+    _selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const textAlign = decls.get('text-align');
+    if (!textAlign || textAlign.value !== 'justify') return;
+
+    violations.push({
+      ruleId: 'TYP-005',
+      severity: 'SHOULD',
+      file: ctx.filePath,
+      line: textAlign.line,
+      column: 0,
+      message: 'Text is fully justified — can harm readability for dyslexic users',
+      snippet: `text-align: justify`,
+      suggestion: 'Use text-align: left (or right for RTL) instead of justify',
+      autoFixAvailable: true,
+    });
+  }
+
+  private checkItalicBlocks(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const fontStyle = decls.get('font-style');
+    if (!fontStyle || fontStyle.value !== 'italic') return;
+
+    const isBlockSelector = BLOCK_SELECTORS.some((s) => selector.includes(s));
+    if (!isBlockSelector) return;
+
+    violations.push({
+      ruleId: 'TYP-006',
+      severity: 'MUST',
+      file: ctx.filePath,
+      line: fontStyle.line,
+      column: 0,
+      message: `Italic styling on block-level element (${selector})`,
+      snippet: `font-style: italic`,
+      suggestion: 'Remove italic from large text blocks — use only for short emphasis',
+      autoFixAvailable: true,
+    });
+  }
+
+  private checkAllCaps(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const textTransform = decls.get('text-transform');
+    if (!textTransform || textTransform.value !== 'uppercase') return;
+
+    const isBlockSelector = BLOCK_SELECTORS.some((s) => selector.includes(s));
+    if (!isBlockSelector) return;
+
+    violations.push({
+      ruleId: 'TYP-007',
+      severity: 'MUST',
+      file: ctx.filePath,
+      line: textTransform.line,
+      column: 0,
+      message: `text-transform: uppercase on block-level element (${selector})`,
+      snippet: `text-transform: uppercase`,
+      suggestion: 'Remove uppercase from large text blocks — acceptable for logos/titles only',
+      autoFixAvailable: true,
+    });
+  }
+
+  private checkFocusOutline(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    if (!selector.includes(':focus') && !selector.includes(':focus-visible')) return;
+
+    const outline = decls.get('outline');
+    if (!outline) return;
+
+    const removesOutline =
+      outline.value === 'none' || outline.value === '0' || outline.value === '0px';
+    if (!removesOutline) return;
+
+    const hasBoxShadow = decls.has('box-shadow');
+    const hasBorder = decls.has('border') || decls.has('border-color');
+    const hasOutlineAlternative = hasBoxShadow || hasBorder;
+
+    if (!hasOutlineAlternative) {
+      violations.push({
+        ruleId: 'KF-002',
+        severity: 'MUST',
+        file: ctx.filePath,
+        line: outline.line,
+        column: 0,
+        message: `Focus outline removed without replacement (${selector})`,
+        snippet: `outline: ${outline.value}`,
+        suggestion: 'Replace with visible focus indicator: outline: 2px solid currentColor; outline-offset: 2px',
+        autoFixAvailable: true,
+      });
+    }
+  }
+
+  private checkTouchTargets(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const isInteractive = INTERACTIVE_SELECTORS.some((s) => selector.includes(s));
+    if (!isInteractive) return;
+
+    const checkDimension = (prop: string, minPx: number, ruleId: string, severity: 'MUST' | 'SHOULD') => {
+      const decl = decls.get(prop);
+      if (!decl) return;
+      const px = parseFontSize(decl.value);
+      if (px !== null && px < minPx) {
+        violations.push({
+          ruleId,
+          severity,
+          file: ctx.filePath,
+          line: decl.line,
+          column: 0,
+          message: `Touch target ${prop}: ${decl.value} is below ${minPx}px minimum (${selector})`,
+          snippet: `${prop}: ${decl.value}`,
+          suggestion: `Set ${prop} to at least ${minPx}px`,
+          autoFixAvailable: false,
+        });
+      }
+    };
+
+    for (const prop of ['width', 'height', 'min-width', 'min-height']) {
+      checkDimension(prop, 24, 'TT-001', 'MUST');
+    }
+  }
+}

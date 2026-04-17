@@ -1,0 +1,153 @@
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { z } from 'zod';
+import { ok, err } from './helpers.js';
+import { discoverFiles, readFileContent } from '../utils/file-discovery.js';
+import { getFileType, getAnalyzersForFileType } from '../analyzers/registry.js';
+import { getFixer, hasFixerFor } from '../fixers/registry.js';
+import { Violation } from '../rules/types.js';
+import { FilePatch, FixReport, EditOperation } from '../fixers/types.js';
+import { AnalyzerContext } from '../analyzers/types.js';
+import { writeFile } from 'fs/promises';
+import { log, logError } from '../utils/logger.js';
+
+export function registerFixTool(server: McpServer): void {
+  server.tool(
+    'ax_fix',
+    'Auto-fix accessibility violations. Defaults to dryRun=true (preview only). Set dryRun=false to apply changes.',
+    {
+      projectPath: z.string().describe('Absolute path to project root directory'),
+      filePath: z.string().optional().describe('Fix a single file only'),
+      ruleIds: z.array(z.string()).optional().describe('Only fix specific rule IDs'),
+      dryRun: z.boolean().default(true).describe('Preview changes without applying (default: true)'),
+    },
+    async ({ projectPath, filePath, ruleIds, dryRun }) => {
+      try {
+        // Discover files
+        let filesToProcess: string[];
+        if (filePath) {
+          filesToProcess = [filePath];
+        } else {
+          filesToProcess = await discoverFiles(projectPath);
+        }
+
+        // Analyze all files to find violations
+        const allViolations: Violation[] = [];
+        const fileContents = new Map<string, string>();
+
+        for (const fp of filesToProcess) {
+          const content = await readFileContent(fp);
+          if (!content) continue;
+
+          const fileType = getFileType(fp);
+          if (!fileType) continue;
+
+          fileContents.set(fp, content);
+          const analyzers = getAnalyzersForFileType(fileType);
+          const ctx: AnalyzerContext = { filePath: fp, fileContent: content, fileType };
+
+          for (const analyzer of analyzers) {
+            try {
+              const result = await analyzer.analyze(ctx);
+              allViolations.push(...result.violations);
+            } catch (e) {
+              logError(`Analyzer ${analyzer.name} failed on ${fp}`, e);
+            }
+          }
+        }
+
+        // Filter to fixable violations
+        let fixable = allViolations.filter((v) => v.autoFixAvailable && hasFixerFor(v.ruleId));
+        if (ruleIds?.length) {
+          fixable = fixable.filter((v) => ruleIds.includes(v.ruleId));
+        }
+
+        // Generate fixes
+        const patchMap = new Map<string, EditOperation[]>();
+        const manualItems: FixReport['manualItems'] = [];
+        let fixedCount = 0;
+
+        for (const v of fixable) {
+          const fixer = getFixer(v.ruleId);
+          const content = fileContents.get(v.file);
+          if (!fixer || !content) continue;
+
+          const edit = fixer(v, content);
+          if (edit) {
+            const edits = patchMap.get(v.file) ?? [];
+            edits.push(edit);
+            patchMap.set(v.file, edits);
+            fixedCount++;
+          }
+        }
+
+        // Collect manual items
+        const nonFixable = allViolations.filter((v) => !v.autoFixAvailable || !hasFixerFor(v.ruleId));
+        for (const v of nonFixable) {
+          manualItems.push({
+            ruleId: v.ruleId,
+            file: v.file,
+            line: v.line,
+            message: v.message,
+            suggestion: v.suggestion ?? 'Manual review required',
+          });
+        }
+
+        // Build patches (sorted bottom-up per file)
+        const patches: FilePatch[] = [];
+        for (const [fp, edits] of patchMap) {
+          edits.sort((a, b) => b.line - a.line || b.column - a.column);
+          patches.push({ filePath: fp, edits });
+        }
+
+        // Apply if not dry run
+        if (!dryRun) {
+          for (const patch of patches) {
+            const content = fileContents.get(patch.filePath);
+            if (!content) continue;
+
+            const lines = content.split('\n');
+            for (const edit of patch.edits) {
+              if (edit.line - 1 < lines.length) {
+                lines[edit.line - 1] = edit.replacementText;
+              }
+            }
+            await writeFile(patch.filePath, lines.join('\n'), 'utf-8');
+          }
+          log(`Applied ${fixedCount} fixes across ${patches.length} files`);
+        }
+
+        // Format summary
+        const diffPreview = patches
+          .map((p) => {
+            const shortPath = p.filePath.split('/').slice(-3).join('/');
+            const editsText = p.edits
+              .map(
+                (e) =>
+                  `  [${e.ruleId}] Line ${e.line}: ${e.description}\n  - ${e.originalText.trim()}\n  + ${e.replacementText.trim()}`,
+              )
+              .join('\n\n');
+            return `--- ${shortPath}\n${editsText}`;
+          })
+          .join('\n\n');
+
+        const report: FixReport = {
+          totalViolations: allViolations.length,
+          autoFixable: fixable.length,
+          fixed: fixedCount,
+          manualRequired: manualItems.length,
+          patches,
+          manualItems: manualItems.slice(0, 20),
+          summary: `${dryRun ? 'DRY RUN — ' : ''}${fixedCount} fixes ${dryRun ? 'ready to apply' : 'applied'} across ${patches.length} files. ${manualItems.length} violations require manual review.`,
+        };
+
+        return ok({
+          ...report,
+          diffPreview: dryRun ? diffPreview : undefined,
+        });
+      } catch (e) {
+        logError('Fix failed', e);
+        return err(`Fix failed: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    },
+  );
+}
