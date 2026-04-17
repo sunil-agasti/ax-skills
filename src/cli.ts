@@ -9,6 +9,7 @@ import { getAllRules, getRulesByCategory, getRulesBySeverity } from './rules/ind
 import { Violation } from './rules/types.js';
 import { AnalyzerContext } from './analyzers/types.js';
 import { writeFile } from 'fs/promises';
+import { generateHtmlReport } from './reporters/html-reporter.js';
 
 const program = new Command();
 
@@ -23,7 +24,7 @@ program
   .description('Run accessibility audit on a project')
   .option('--severity <level>', 'Minimum severity (MUST, SHOULD, MAY)')
   .option('--category <cat>', 'Filter by category')
-  .option('--format <fmt>', 'Output format: text or json', 'text')
+  .option('--format <fmt>', 'Output format: text, json, or html', 'text')
   .option('--max-files <n>', 'Maximum files to analyze', '500')
   .action(async (path: string | undefined, opts) => {
     const projectPath = resolve(path ?? '.');
@@ -78,6 +79,12 @@ program
 
     if (opts.format === 'json') {
       console.log(JSON.stringify(score, null, 2));
+    } else if (opts.format === 'html') {
+      const html = generateHtmlReport(score, filtered, projectPath);
+      const outPath = resolve(projectPath, 'ax-report.html');
+      await writeFile(outPath, html, 'utf-8');
+      console.log(score.summary);
+      console.log(`\nHTML report saved to: ${outPath}`);
     } else {
       console.log(score.summary);
     }
