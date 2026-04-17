@@ -9,7 +9,7 @@ import { getAllRules, getRulesByCategory, getRulesBySeverity } from './rules/ind
 import { Violation } from './rules/types.js';
 import { AnalyzerContext } from './analyzers/types.js';
 import { writeFile } from 'fs/promises';
-import { generateHtmlReport } from './reporters/html-reporter.js';
+import { generateHtmlReport } from './report/html-reporter.js';
 
 const program = new Command();
 

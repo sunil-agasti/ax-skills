@@ -7,6 +7,9 @@ import { calculateProjectScore } from '../scoring/index.js';
 import { Violation } from '../rules/types.js';
 import { AnalyzerContext } from '../analyzers/types.js';
 import { log, logError } from '../utils/logger.js';
+import { generateHtmlReport } from '../report/html-reporter.js';
+import { writeFile } from 'fs/promises';
+import { resolve } from 'path';
 
 export function registerAuditTool(server: McpServer): void {
   server.tool(
@@ -96,8 +99,19 @@ export function registerAuditTool(server: McpServer): void {
 
         log(`Audit complete: ${score.overallScore}/100 (${filtered.length} violations in ${filesAnalyzed} files)`);
 
+        // Auto-generate HTML report
+        try {
+          const html = generateHtmlReport(score, filtered, projectPath);
+          const reportPath = resolve(projectPath, 'ax-report.html');
+          await writeFile(reportPath, html, 'utf-8');
+          log(`HTML report saved to ${reportPath}`);
+        } catch (e) {
+          logError('Failed to generate HTML report', e);
+        }
+
         return ok({
           ...score,
+          reportPath: resolve(projectPath, 'ax-report.html'),
           violations: filtered.map((v) => ({
             ruleId: v.ruleId,
             severity: v.severity,
