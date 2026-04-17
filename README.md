@@ -38,26 +38,33 @@ It analyzes **JSX/TSX** and **CSS/SCSS** files to find violations, calculates an
 ### As a CLI
 
 ```bash
-# Clone the repo
-git clone https://github.com/your-username/ax-mcp.git
-cd ax-mcp
-
-# Install & build
-npm install
-npm run build
+# Install globally from npm
+npm install -g ax-mcp
 
 # Audit any project
-node dist/cli.js audit /path/to/your/project
+ax-mcp audit /path/to/your/project
 
 # See all rules
-node dist/cli.js rules
+ax-mcp rules
 
 # Preview auto-fixes (dry run)
-node dist/cli.js fix /path/to/your/project
+ax-mcp fix /path/to/your/project
 
 # Apply fixes
-node dist/cli.js fix /path/to/your/project --apply
+ax-mcp fix /path/to/your/project --apply
 ```
+
+<details>
+<summary>Developing locally (clone & build)</summary>
+
+```bash
+git clone https://github.com/sunilkumaragasti/ax-mcp.git
+cd ax-mcp
+npm install
+npm run build
+node dist/cli.js audit /path/to/your/project
+```
+</details>
 
 ### As a Claude Code MCP Server
 
