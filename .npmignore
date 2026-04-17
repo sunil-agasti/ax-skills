@@ -1,0 +1,9 @@
+src/
+test-fixtures/
+tsconfig.json
+.mcp.json
+.DS_Store
+*.log
+.git/
+.github/
+.claude/
