@@ -128,8 +128,9 @@ export function registerAuditTool(server: McpServer): void {
         return ok({
           ...score,
           reportPath,
+          reportUrl: reportPath ? `file://${reportPath}` : undefined,
           reportInstruction: reportPath
-            ? `HTML report generated at: ${reportPath} — Open this file in a browser to view the full visual report with scores, checkpoint coverage, and file-by-file details. Run: open "${reportPath}"`
+            ? `\n📊 HTML Report: file://${reportPath}\n\nThe report has been auto-opened in your browser. If not, click the link above or run: open "${reportPath}"`
             : undefined,
           violations: filtered.map((v) => ({
             ruleId: v.ruleId,
