@@ -35,8 +35,8 @@ export function registerAuditTool(server: McpServer): void {
         const allViolations: Violation[] = [];
         let filesAnalyzed = 0;
 
-        // Process in batches of 50
-        const batchSize = 50;
+        // Process all files in parallel (grouped in batches of 100)
+        const batchSize = 100;
         for (let i = 0; i < files.length; i += batchSize) {
           const batch = files.slice(i, i + batchSize);
           const results = await Promise.all(
@@ -51,18 +51,24 @@ export function registerAuditTool(server: McpServer): void {
               if (analyzers.length === 0) return [];
 
               const ctx: AnalyzerContext = { filePath, fileContent: content, fileType };
-              const violations: Violation[] = [];
 
-              for (const analyzer of analyzers) {
-                try {
-                  const result = await analyzer.analyze(ctx);
-                  violations.push(...result.violations);
-                } catch (e) {
-                  logError(`Analyzer ${analyzer.name} failed on ${filePath}`, e);
-                }
-              }
+              // Run all analyzers for this file in parallel
+              const analyzerResults = await Promise.all(
+                analyzers.map(async (analyzer) => {
+                  try {
+                    return await analyzer.analyze(ctx);
+                  } catch (e) {
+                    logError(`Analyzer ${analyzer.name} failed on ${filePath}`, e);
+                    return null;
+                  }
+                }),
+              );
 
               filesAnalyzed++;
+              const violations: Violation[] = [];
+              for (const result of analyzerResults) {
+                if (result) violations.push(...result.violations);
+              }
               return violations;
             }),
           );
