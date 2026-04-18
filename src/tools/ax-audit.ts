@@ -10,6 +10,7 @@ import { log, logError } from '../utils/logger.js';
 import { generateHtmlReport } from '../report/html-reporter.js';
 import { writeFile } from 'fs/promises';
 import { resolve } from 'path';
+import { spawn } from 'child_process';
 
 export function registerAuditTool(server: McpServer): void {
   server.tool(
@@ -112,6 +113,14 @@ export function registerAuditTool(server: McpServer): void {
           reportPath = resolve(projectPath, 'ax-report.html');
           await writeFile(reportPath, html, 'utf-8');
           log(`HTML report saved to ${reportPath}`);
+
+          // Auto-open in browser (detached so it doesn't block MCP)
+          try {
+            const openCmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'cmd' : 'xdg-open';
+            const args = process.platform === 'win32' ? ['/c', 'start', reportPath] : [reportPath];
+            const child = spawn(openCmd, args, { detached: true, stdio: 'ignore' });
+            child.unref();
+          } catch { /* non-fatal */ }
         } catch (e) {
           logError('Failed to generate HTML report', e);
         }
