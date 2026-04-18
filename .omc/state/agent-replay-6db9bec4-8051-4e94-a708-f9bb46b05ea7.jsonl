@@ -1,8 +1,0 @@
-{"t":0,"agent":"adbb712","agent_type":"Explore","event":"agent_start","parent_mode":"none"}
-{"t":0,"agent":"a9e0630","agent_type":"Explore","event":"agent_start","parent_mode":"none"}
-{"t":0,"agent":"ab4028c","agent_type":"Explore","event":"agent_start","parent_mode":"none"}
-{"t":0,"agent":"adbb712","agent_type":"Explore","event":"agent_stop","success":true,"duration_ms":511637}
-{"t":0,"agent":"ab4028c","agent_type":"Explore","event":"agent_stop","success":true,"duration_ms":1027410}
-{"t":0,"agent":"a9e0630","agent_type":"Explore","event":"agent_stop","success":true,"duration_ms":3076551}
-{"t":0,"agent":"a364454","agent_type":"Plan","event":"agent_start","parent_mode":"none"}
-{"t":0,"agent":"a364454","agent_type":"Plan","event":"agent_stop","success":true,"duration_ms":679002}
