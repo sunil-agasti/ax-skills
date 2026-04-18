@@ -1,0 +1,342 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2080" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <linearGradient id="headerGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="catGrad1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="catGrad2" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#6366F1"/>
+    </linearGradient>
+    <linearGradient id="catGrad3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <filter id="shadow">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-opacity="0.1"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="2800" fill="#F9FAFB"/>
+
+  <!-- Header -->
+  <rect x="0" y="0" width="1200" height="140" fill="url(#headerGrad)"/>
+  <text x="600" y="60" text-anchor="middle" fill="white" font-size="42" font-weight="700">ax-mcp</text>
+  <text x="600" y="95" text-anchor="middle" fill="#C7D2FE" font-size="20">Full-Stack Accessibility Auditing &amp; Auto-Fix Agent</text>
+  <text x="600" y="125" text-anchor="middle" fill="#A5B4FC" font-size="15">47 Rules · 9 Categories · 18 Auto-Fixes · CLI + MCP Server</text>
+
+  <!-- Architecture Section -->
+  <text x="60" y="190" fill="#111827" font-size="26" font-weight="700">Architecture</text>
+  <line x1="60" y1="200" x2="1140" y2="200" stroke="#E5E7EB" stroke-width="2"/>
+
+  <!-- Flow Diagram -->
+  <!-- Input -->
+  <rect x="60" y="220" width="240" height="80" rx="12" fill="#EEF2FF" stroke="#6366F1" stroke-width="2" filter="url(#shadow)"/>
+  <text x="180" y="252" text-anchor="middle" fill="#4338CA" font-size="14" font-weight="700">YOUR PROJECT</text>
+  <text x="180" y="274" text-anchor="middle" fill="#6366F1" font-size="12">HTML · JSX · TSX · CSS · SCSS</text>
+
+  <!-- Arrow 1 -->
+  <path d="M300 260 L360 260" stroke="#9CA3AF" stroke-width="2" marker-end="url(#arrowhead)"/>
+  <polygon points="355,255 365,260 355,265" fill="#9CA3AF"/>
+
+  <!-- Analyzers -->
+  <rect x="370" y="220" width="240" height="80" rx="12" fill="#FEF2F2" stroke="#EF4444" stroke-width="2" filter="url(#shadow)"/>
+  <text x="490" y="252" text-anchor="middle" fill="#DC2626" font-size="14" font-weight="700">ANALYZERS</text>
+  <text x="490" y="274" text-anchor="middle" fill="#EF4444" font-size="12">HTML/JSX · CSS · Component</text>
+
+  <!-- Arrow 2 -->
+  <path d="M610 260 L670 260" stroke="#9CA3AF" stroke-width="2"/>
+  <polygon points="665,255 675,260 665,265" fill="#9CA3AF"/>
+
+  <!-- Scoring -->
+  <rect x="680" y="220" width="240" height="80" rx="12" fill="#ECFDF5" stroke="#10B981" stroke-width="2" filter="url(#shadow)"/>
+  <text x="800" y="252" text-anchor="middle" fill="#059669" font-size="14" font-weight="700">SCORING</text>
+  <text x="800" y="274" text-anchor="middle" fill="#10B981" font-size="12">MUST: -10 · SHOULD: -4 · MAY: -1</text>
+
+  <!-- Arrow 3 -->
+  <path d="M920 260 L980 260" stroke="#9CA3AF" stroke-width="2"/>
+  <polygon points="975,255 985,260 975,265" fill="#9CA3AF"/>
+
+  <!-- Output -->
+  <rect x="990" y="220" width="150" height="80" rx="12" fill="#FFF7ED" stroke="#F97316" stroke-width="2" filter="url(#shadow)"/>
+  <text x="1065" y="252" text-anchor="middle" fill="#EA580C" font-size="14" font-weight="700">REPORT</text>
+  <text x="1065" y="274" text-anchor="middle" fill="#F97316" font-size="12">HTML · JSON · Text</text>
+
+  <!-- Fixers branch -->
+  <path d="M490 300 L490 340 L800 340 L800 320" stroke="#9CA3AF" stroke-width="2" fill="none" stroke-dasharray="6,4"/>
+  <rect x="680" y="320" width="240" height="50" rx="10" fill="#FEF9C3" stroke="#EAB308" stroke-width="2" filter="url(#shadow)"/>
+  <text x="800" y="351" text-anchor="middle" fill="#A16207" font-size="14" font-weight="700">FIXERS (18 auto-fix rules)</text>
+
+  <!-- Two Usage Modes -->
+  <rect x="60" y="400" width="520" height="60" rx="10" fill="#F0F9FF" stroke="#0EA5E9" stroke-width="2" filter="url(#shadow)"/>
+  <text x="80" y="436" fill="#0369A1" font-size="14" font-weight="700">CLI Mode:</text>
+  <text x="180" y="436" fill="#0C4A6E" font-size="13">npm install -g ax-mcp → ax-mcp audit /your/project</text>
+
+  <rect x="620" y="400" width="520" height="60" rx="10" fill="#F5F3FF" stroke="#8B5CF6" stroke-width="2" filter="url(#shadow)"/>
+  <text x="640" y="436" fill="#6D28D9" font-size="14" font-weight="700">MCP Mode:</text>
+  <text x="748" y="436" fill="#4C1D95" font-size="13">Claude Code auto-uses it → "audit this project"</text>
+
+  <!-- Rules Section -->
+  <text x="60" y="520" fill="#111827" font-size="26" font-weight="700">47 Accessibility Rules in 9 Categories</text>
+  <line x1="60" y1="530" x2="1140" y2="530" stroke="#E5E7EB" stroke-width="2"/>
+
+  <!-- Category 1: Color Contrast -->
+  <rect x="60" y="550" width="540" height="230" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="60" y="550" width="540" height="40" rx="12" fill="#FEF2F2"/>
+  <rect x="60" y="570" width="540" height="20" fill="#FEF2F2"/>
+  <circle cx="85" cy="570" r="14" fill="#EF4444"/>
+  <text x="85" y="575" text-anchor="middle" fill="white" font-size="12" font-weight="700">CC</text>
+  <text x="110" y="576" fill="#991B1B" font-size="16" font-weight="700">Color Contrast — 4 rules</text>
+
+  <text x="80" y="612" fill="#6B7280" font-size="12" font-weight="600">CC-001</text>
+  <text x="140" y="612" fill="#374151" font-size="12">Normal text contrast ≥ 4.5:1</text>
+  <text x="80" y="636" fill="#6B7280" font-size="12" font-weight="600">CC-002</text>
+  <text x="140" y="636" fill="#374151" font-size="12">Large text contrast ≥ 3:1</text>
+  <text x="80" y="660" fill="#6B7280" font-size="12" font-weight="600">CC-003</text>
+  <text x="140" y="660" fill="#374151" font-size="12">Non-text UI element contrast ≥ 3:1</text>
+  <text x="80" y="684" fill="#6B7280" font-size="12" font-weight="600">CC-004</text>
+  <text x="140" y="684" fill="#374151" font-size="12">No color-alone info conveyance</text>
+  <rect x="470" y="672" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="684" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+
+  <!-- Category 2: Typography -->
+  <rect x="620" y="550" width="540" height="400" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="620" y="550" width="540" height="40" rx="12" fill="#EFF6FF"/>
+  <rect x="620" y="570" width="540" height="20" fill="#EFF6FF"/>
+  <circle cx="645" cy="570" r="14" fill="#3B82F6"/>
+  <text x="645" y="575" text-anchor="middle" fill="white" font-size="10" font-weight="700">TYP</text>
+  <text x="670" y="576" fill="#1E3A8A" font-size="16" font-weight="700">Typography — 11 rules</text>
+
+  <text x="640" y="612" fill="#6B7280" font-size="12" font-weight="600">TYP-001</text>
+  <text x="710" y="612" fill="#374151" font-size="12">Underlines only for links</text>
+  <rect x="1030" y="600" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="612" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="636" fill="#6B7280" font-size="12" font-weight="600">TYP-002</text>
+  <text x="710" y="636" fill="#374151" font-size="12">Font size ≥ 10px minimum</text>
+  <rect x="1030" y="624" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="636" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="660" fill="#6B7280" font-size="12" font-weight="600">TYP-003</text>
+  <text x="710" y="660" fill="#374151" font-size="12">Form inputs ≥ 16px</text>
+  <rect x="1030" y="648" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="660" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="684" fill="#6B7280" font-size="12" font-weight="600">TYP-004</text>
+  <text x="710" y="684" fill="#374151" font-size="12">No ultra-thin fonts (weight &lt; 200)</text>
+  <rect x="1030" y="672" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="684" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="708" fill="#6B7280" font-size="12" font-weight="600">TYP-005</text>
+  <text x="710" y="708" fill="#374151" font-size="12">No justified text</text>
+  <rect x="1030" y="696" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="708" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="732" fill="#6B7280" font-size="12" font-weight="600">TYP-006</text>
+  <text x="710" y="732" fill="#374151" font-size="12">No italic on large text blocks</text>
+  <rect x="1030" y="720" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="732" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="756" fill="#6B7280" font-size="12" font-weight="600">TYP-007</text>
+  <text x="710" y="756" fill="#374151" font-size="12">No ALL CAPS on large text blocks</text>
+  <rect x="1030" y="744" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="756" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="780" fill="#6B7280" font-size="12" font-weight="600">TYP-008</text>
+  <text x="710" y="780" fill="#374151" font-size="12">Line length max ~80 chars</text>
+  <text x="640" y="804" fill="#6B7280" font-size="12" font-weight="600">TYP-009</text>
+  <text x="710" y="804" fill="#374151" font-size="12">Support bold text setting (iOS)</text>
+  <text x="640" y="828" fill="#6B7280" font-size="12" font-weight="600">TYP-010</text>
+  <text x="710" y="828" fill="#374151" font-size="12">Use system text styles</text>
+  <text x="640" y="852" fill="#6B7280" font-size="12" font-weight="600">TYP-011</text>
+  <text x="710" y="852" fill="#374151" font-size="12">macOS body text ≥ 13pt</text>
+  <rect x="1030" y="840" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="852" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+
+  <!-- Category 3: Keyboard & Focus -->
+  <rect x="60" y="800" width="540" height="260" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="60" y="800" width="540" height="40" rx="12" fill="#F0FDF4"/>
+  <rect x="60" y="820" width="540" height="20" fill="#F0FDF4"/>
+  <circle cx="85" cy="820" r="14" fill="#10B981"/>
+  <text x="85" y="825" text-anchor="middle" fill="white" font-size="11" font-weight="700">KF</text>
+  <text x="110" y="826" fill="#14532D" font-size="16" font-weight="700">Keyboard &amp; Focus — 7 rules</text>
+
+  <text x="80" y="862" fill="#6B7280" font-size="12" font-weight="600">KF-001</text>
+  <text x="140" y="862" fill="#374151" font-size="12">Clickable elements work with keyboard</text>
+  <rect x="470" y="850" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="862" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="80" y="886" fill="#6B7280" font-size="12" font-weight="600">KF-002</text>
+  <text x="140" y="886" fill="#374151" font-size="12">Visible focus indicator (3:1 contrast)</text>
+  <rect x="470" y="874" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="886" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="80" y="910" fill="#6B7280" font-size="12" font-weight="600">KF-003</text>
+  <text x="140" y="910" fill="#374151" font-size="12">DOM/tab order matches visual order</text>
+  <text x="80" y="934" fill="#6B7280" font-size="12" font-weight="600">KF-004</text>
+  <text x="140" y="934" fill="#374151" font-size="12">Focus not lost during navigation</text>
+  <text x="80" y="958" fill="#6B7280" font-size="12" font-weight="600">KF-005</text>
+  <text x="140" y="958" fill="#374151" font-size="12">Focus directed to new content</text>
+  <text x="80" y="982" fill="#6B7280" font-size="12" font-weight="600">KF-006</text>
+  <text x="140" y="982" fill="#374151" font-size="12">Skip-to-content link present</text>
+  <rect x="470" y="970" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="982" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="80" y="1006" fill="#6B7280" font-size="12" font-weight="600">KF-007</text>
+  <text x="140" y="1006" fill="#374151" font-size="12">target="_blank" links warn users</text>
+  <rect x="470" y="994" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="1006" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+
+  <!-- Category 4: Information Architecture -->
+  <rect x="60" y="1080" width="540" height="310" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="60" y="1080" width="540" height="40" rx="12" fill="#FFF7ED"/>
+  <rect x="60" y="1100" width="540" height="20" fill="#FFF7ED"/>
+  <circle cx="85" cy="1100" r="14" fill="#F97316"/>
+  <text x="85" y="1105" text-anchor="middle" fill="white" font-size="11" font-weight="700">IA</text>
+  <text x="110" y="1106" fill="#7C2D12" font-size="16" font-weight="700">Information Architecture — 10 rules</text>
+
+  <text x="80" y="1142" fill="#6B7280" font-size="12" font-weight="600">IA-001</text>
+  <text x="140" y="1142" fill="#374151" font-size="12">Logical content order</text>
+  <text x="80" y="1166" fill="#6B7280" font-size="12" font-weight="600">IA-002</text>
+  <text x="140" y="1166" fill="#374151" font-size="12">Readable without CSS</text>
+  <text x="80" y="1190" fill="#6B7280" font-size="12" font-weight="600">IA-003</text>
+  <text x="140" y="1190" fill="#374151" font-size="12">iOS/macOS view hierarchy ordered</text>
+  <text x="80" y="1214" fill="#6B7280" font-size="12" font-weight="600">IA-004</text>
+  <text x="140" y="1214" fill="#374151" font-size="12">Information chunked into sections</text>
+  <text x="80" y="1238" fill="#6B7280" font-size="12" font-weight="600">IA-005</text>
+  <text x="140" y="1238" fill="#374151" font-size="12">Related content discoverable</text>
+  <text x="80" y="1262" fill="#6B7280" font-size="12" font-weight="600">IA-006</text>
+  <text x="140" y="1262" fill="#374151" font-size="12">No single-orientation lock</text>
+  <rect x="470" y="1250" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="1262" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="80" y="1286" fill="#6B7280" font-size="12" font-weight="600">IA-007</text>
+  <text x="140" y="1286" fill="#374151" font-size="12">Info visible, not tooltip-only</text>
+  <text x="80" y="1310" fill="#6B7280" font-size="12" font-weight="600">IA-008</text>
+  <text x="140" y="1310" fill="#374151" font-size="12">PDF tags logically nested</text>
+  <text x="80" y="1334" fill="#6B7280" font-size="12" font-weight="600">IA-009</text>
+  <text x="140" y="1334" fill="#374151" font-size="12">Page title must be descriptive</text>
+  <rect x="355" y="1322" width="40" height="18" rx="4" fill="#FEF9C3"/>
+  <text x="375" y="1334" text-anchor="middle" fill="#A16207" font-size="10" font-weight="600">NEW</text>
+  <text x="80" y="1358" fill="#6B7280" font-size="12" font-weight="600">IA-010</text>
+  <text x="140" y="1358" fill="#374151" font-size="12">Interactive state programmatically conveyed</text>
+  <rect x="430" y="1346" width="40" height="18" rx="4" fill="#FEF9C3"/>
+  <text x="450" y="1358" text-anchor="middle" fill="#A16207" font-size="10" font-weight="600">NEW</text>
+
+  <!-- Category 5: Headings -->
+  <rect x="620" y="970" width="540" height="140" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="620" y="970" width="540" height="40" rx="12" fill="#FDF2F8"/>
+  <rect x="620" y="990" width="540" height="20" fill="#FDF2F8"/>
+  <circle cx="645" cy="990" r="14" fill="#EC4899"/>
+  <text x="645" y="995" text-anchor="middle" fill="white" font-size="11" font-weight="700">HD</text>
+  <text x="670" y="996" fill="#831843" font-size="16" font-weight="700">Headings — 3 rules</text>
+
+  <text x="640" y="1032" fill="#6B7280" font-size="12" font-weight="600">HD-001</text>
+  <text x="710" y="1032" fill="#374151" font-size="12">Sequential heading order (no skipping)</text>
+  <rect x="1030" y="1020" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="1032" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="1056" fill="#6B7280" font-size="12" font-weight="600">HD-002</text>
+  <text x="710" y="1056" fill="#374151" font-size="12">Content exists below headings</text>
+  <text x="640" y="1080" fill="#6B7280" font-size="12" font-weight="600">HD-003</text>
+  <text x="710" y="1080" fill="#374151" font-size="12">Modal headings start at h2</text>
+  <rect x="1030" y="1068" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="1080" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+
+  <!-- Category 6: Forms & Modals -->
+  <rect x="620" y="1130" width="540" height="170" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="620" y="1130" width="540" height="40" rx="12" fill="#F5F3FF"/>
+  <rect x="620" y="1150" width="540" height="20" fill="#F5F3FF"/>
+  <circle cx="645" cy="1150" r="14" fill="#8B5CF6"/>
+  <text x="645" y="1155" text-anchor="middle" fill="white" font-size="10" font-weight="700">FM</text>
+  <text x="670" y="1156" fill="#4C1D95" font-size="16" font-weight="700">Forms &amp; Modals — 4 rules</text>
+
+  <text x="640" y="1192" fill="#6B7280" font-size="12" font-weight="600">FM-001</text>
+  <text x="710" y="1192" fill="#374151" font-size="12">Required fields have aria-required</text>
+  <rect x="1030" y="1180" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="1057" y="1192" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="640" y="1216" fill="#6B7280" font-size="12" font-weight="600">FM-002</text>
+  <text x="710" y="1216" fill="#374151" font-size="12">Focus moves into modal on open</text>
+  <text x="640" y="1240" fill="#6B7280" font-size="12" font-weight="600">FM-003</text>
+  <text x="710" y="1240" fill="#374151" font-size="12">Focus returns to trigger on close</text>
+  <text x="640" y="1264" fill="#6B7280" font-size="12" font-weight="600">FM-004</text>
+  <text x="710" y="1264" fill="#374151" font-size="12">No full focus trapping</text>
+
+  <!-- Category 7: Images & ARIA -->
+  <rect x="60" y="1410" width="540" height="140" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="60" y="1410" width="540" height="40" rx="12" fill="#FEF3C7"/>
+  <rect x="60" y="1430" width="540" height="20" fill="#FEF3C7"/>
+  <circle cx="85" cy="1430" r="14" fill="#EAB308"/>
+  <text x="85" y="1435" text-anchor="middle" fill="white" font-size="11" font-weight="700">IM</text>
+  <text x="110" y="1436" fill="#713F12" font-size="16" font-weight="700">Images &amp; ARIA — 3 rules</text>
+
+  <text x="80" y="1472" fill="#6B7280" font-size="12" font-weight="600">IM-001</text>
+  <text x="140" y="1472" fill="#374151" font-size="12">Functional images need alt text / aria-label</text>
+  <rect x="470" y="1460" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="1472" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+  <text x="80" y="1496" fill="#6B7280" font-size="12" font-weight="600">IM-002</text>
+  <text x="140" y="1496" fill="#374151" font-size="12">No duplicate aria-labels</text>
+  <text x="80" y="1520" fill="#6B7280" font-size="12" font-weight="600">IM-003</text>
+  <text x="140" y="1520" fill="#374151" font-size="12">Decorative images use alt=""</text>
+  <rect x="470" y="1508" width="55" height="18" rx="4" fill="#DCFCE7"/>
+  <text x="497" y="1520" text-anchor="middle" fill="#166534" font-size="10" font-weight="600">AUTO-FIX</text>
+
+  <!-- Category 8: Touch Targets -->
+  <rect x="620" y="1320" width="540" height="110" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="620" y="1320" width="540" height="40" rx="12" fill="#ECFDF5"/>
+  <rect x="620" y="1340" width="540" height="20" fill="#ECFDF5"/>
+  <circle cx="645" cy="1340" r="14" fill="#14B8A6"/>
+  <text x="645" y="1345" text-anchor="middle" fill="white" font-size="11" font-weight="700">TT</text>
+  <text x="670" y="1346" fill="#134E4A" font-size="16" font-weight="700">Touch Targets — 2 rules</text>
+
+  <text x="640" y="1382" fill="#6B7280" font-size="12" font-weight="600">TT-001</text>
+  <text x="710" y="1382" fill="#374151" font-size="12">Minimum 24×24px (required)</text>
+  <text x="640" y="1406" fill="#6B7280" font-size="12" font-weight="600">TT-002</text>
+  <text x="710" y="1406" fill="#374151" font-size="12">Recommended 44×44px (Apple HIG)</text>
+
+  <!-- Category 9: Responsiveness -->
+  <rect x="620" y="1450" width="540" height="140" rx="12" fill="white" stroke="#E5E7EB" stroke-width="1" filter="url(#shadow)"/>
+  <rect x="620" y="1450" width="540" height="40" rx="12" fill="#F0F9FF"/>
+  <rect x="620" y="1470" width="540" height="20" fill="#F0F9FF"/>
+  <circle cx="645" cy="1470" r="14" fill="#0EA5E9"/>
+  <text x="645" y="1475" text-anchor="middle" fill="white" font-size="11" font-weight="700">RS</text>
+  <text x="670" y="1476" fill="#0C4A6E" font-size="16" font-weight="700">Responsiveness — 3 rules</text>
+
+  <text x="640" y="1512" fill="#6B7280" font-size="12" font-weight="600">RS-001</text>
+  <text x="710" y="1512" fill="#374151" font-size="12">No layout break at 200% zoom</text>
+  <text x="640" y="1536" fill="#6B7280" font-size="12" font-weight="600">RS-002</text>
+  <text x="710" y="1536" fill="#374151" font-size="12">No 2D scrolling at 200% zoom</text>
+  <text x="640" y="1560" fill="#6B7280" font-size="12" font-weight="600">RS-003</text>
+  <text x="710" y="1560" fill="#374151" font-size="12">Content responsive at 400% zoom</text>
+
+  <!-- Scoring Section -->
+  <text x="60" y="1650" fill="#111827" font-size="26" font-weight="700">Scoring System</text>
+  <line x1="60" y1="1660" x2="1140" y2="1660" stroke="#E5E7EB" stroke-width="2"/>
+
+  <rect x="60" y="1680" width="340" height="100" rx="12" fill="white" stroke="#EF4444" stroke-width="2" filter="url(#shadow)"/>
+  <text x="230" y="1720" text-anchor="middle" fill="#EF4444" font-size="36" font-weight="700">-10</text>
+  <text x="230" y="1748" text-anchor="middle" fill="#6B7280" font-size="14">MUST violation</text>
+
+  <rect x="430" y="1680" width="340" height="100" rx="12" fill="white" stroke="#F97316" stroke-width="2" filter="url(#shadow)"/>
+  <text x="600" y="1720" text-anchor="middle" fill="#F97316" font-size="36" font-weight="700">-4</text>
+  <text x="600" y="1748" text-anchor="middle" fill="#6B7280" font-size="14">SHOULD violation</text>
+
+  <rect x="800" y="1680" width="340" height="100" rx="12" fill="white" stroke="#3B82F6" stroke-width="2" filter="url(#shadow)"/>
+  <text x="970" y="1720" text-anchor="middle" fill="#3B82F6" font-size="36" font-weight="700">-1</text>
+  <text x="970" y="1748" text-anchor="middle" fill="#6B7280" font-size="14">MAY violation</text>
+
+  <text x="600" y="1820" text-anchor="middle" fill="#6B7280" font-size="14">Score starts at 100. Below 80 = CLI exits with error (fail CI/CD).</text>
+
+  <!-- Standards Section -->
+  <text x="60" y="1880" fill="#111827" font-size="26" font-weight="700">Standards Covered</text>
+  <line x1="60" y1="1890" x2="1140" y2="1890" stroke="#E5E7EB" stroke-width="2"/>
+
+  <rect x="60" y="1910" width="350" height="80" rx="12" fill="white" stroke="#6366F1" stroke-width="2" filter="url(#shadow)"/>
+  <text x="235" y="1945" text-anchor="middle" fill="#4338CA" font-size="16" font-weight="700">Apple AA+ v4.1.1</text>
+  <text x="235" y="1968" text-anchor="middle" fill="#6B7280" font-size="12">Typography · IA · Color · Interaction</text>
+
+  <rect x="430" y="1910" width="350" height="80" rx="12" fill="white" stroke="#10B981" stroke-width="2" filter="url(#shadow)"/>
+  <text x="605" y="1945" text-anchor="middle" fill="#059669" font-size="16" font-weight="700">WCAG 2.1 / 2.2 (AA)</text>
+  <text x="605" y="1968" text-anchor="middle" fill="#6B7280" font-size="12">Perceivable · Operable · Understandable</text>
+
+  <rect x="800" y="1910" width="340" height="80" rx="12" fill="white" stroke="#F97316" stroke-width="2" filter="url(#shadow)"/>
+  <text x="970" y="1945" text-anchor="middle" fill="#EA580C" font-size="16" font-weight="700">Apple HIG</text>
+  <text x="970" y="1968" text-anchor="middle" fill="#6B7280" font-size="12">Dynamic Type · VoiceOver · Touch</text>
+
+  <!-- Footer -->
+  <rect x="0" y="2020" width="1200" height="50" fill="#F3F4F6"/>
+  <text x="600" y="2050" text-anchor="middle" fill="#9CA3AF" font-size="13">ax-mcp v1.0.0 — Accessibility Auditing &amp; Auto-Fix Agent</text>
+</svg>
