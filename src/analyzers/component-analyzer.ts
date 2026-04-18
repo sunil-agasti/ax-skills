@@ -78,6 +78,37 @@ export class ComponentAnalyzer implements Analyzer {
           }
         }
 
+        // IA-010: Interactive element state must be programmatically conveyed
+        if (role === 'tab' && !this.hasAttr(node, 'aria-selected')) {
+          violations.push({
+            ruleId: 'IA-010', severity: 'SHOULD', file: ctx.filePath, line, column: col,
+            message: 'Tab element missing aria-selected attribute',
+            suggestion: 'Add aria-selected="true" or aria-selected="false" to indicate tab state',
+            autoFixAvailable: false,
+          });
+        }
+
+        if (role === 'switch' && !this.hasAttr(node, 'aria-checked')) {
+          violations.push({
+            ruleId: 'IA-010', severity: 'SHOULD', file: ctx.filePath, line, column: col,
+            message: 'Switch/toggle missing aria-checked attribute',
+            suggestion: 'Add aria-checked="true" or aria-checked="false" to indicate toggle state',
+            autoFixAvailable: false,
+          });
+        }
+
+        if (this.hasAttr(node, 'disabled') && !this.hasAttr(node, 'aria-disabled')) {
+          const customControls = ['div', 'span', 'li'];
+          if (customControls.includes(name) && role) {
+            violations.push({
+              ruleId: 'IA-010', severity: 'SHOULD', file: ctx.filePath, line, column: col,
+              message: `Custom control <${name} role="${role}"> has disabled but missing aria-disabled`,
+              suggestion: 'Add aria-disabled="true" for assistive technology support',
+              autoFixAvailable: false,
+            });
+          }
+        }
+
         // Check for inline style issues on JSX
         const styleAttr = (node.attributes ?? []).find(
           (a: any) => a.name?.name === 'style',

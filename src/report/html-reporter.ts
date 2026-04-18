@@ -206,6 +206,74 @@ export function generateHtmlReport(
       ${fileEntries.join('')}
     </div>`;
 
+  // --- AX Team Checkpoint Coverage ---
+  const checkpoints = [
+    { id: 'QA-1', name: 'Focus outline visibility & contrast', rules: ['KF-002'] },
+    { id: 'QA-2', name: 'Text color contrast (4.5:1 / 3:1)', rules: ['CC-001', 'CC-002'] },
+    { id: 'QA-3', name: 'Non-text UI element contrast (3:1)', rules: ['CC-003'] },
+    { id: 'QA-4', name: 'No color-alone information conveyance', rules: ['CC-004'] },
+    { id: 'QA-5', name: 'Responsiveness at 200% text zoom', rules: ['RS-001', 'RS-002'] },
+    { id: 'QA-6', name: 'Keyboard navigation & focus order', rules: ['KF-001', 'KF-002', 'KF-003', 'KF-004'] },
+    { id: 'QA-7', name: 'Focus directed to new content', rules: ['KF-005'] },
+    { id: 'QA-8', name: 'Page titles unique & descriptive', rules: ['IA-009'] },
+    { id: 'QA-9', name: 'Touch targets sufficient size', rules: ['TT-001', 'TT-002'] },
+    { id: 'T-1', name: 'Programmatic labels & unique labels', rules: ['IM-001', 'IM-002', 'IM-003'] },
+    { id: 'T-2', name: 'Font-size minimum 10px', rules: ['TYP-002'] },
+    { id: 'T-3', name: 'No all-caps large text blocks', rules: ['TYP-007'] },
+    { id: 'T-4', name: 'Responsive at 400% zoom', rules: ['RS-003'] },
+    { id: 'T-5', name: 'Interactive element state visible', rules: ['IA-010'] },
+    { id: 'T-6', name: 'Heading order sequential', rules: ['HD-001', 'HD-002'] },
+    { id: 'T-7', name: 'Modal headings start at h2', rules: ['HD-003'] },
+    { id: 'T-8', name: 'Modal focus management', rules: ['FM-002', 'FM-003', 'FM-004'] },
+    { id: 'T-9', name: 'New window warning for users', rules: ['KF-007'] },
+    { id: 'T-10', name: 'Required fields identifiable', rules: ['FM-001'] },
+  ];
+
+  const violatedRules = new Set(violations.map((v) => v.ruleId));
+
+  const checkpointRows = checkpoints
+    .map((cp) => {
+      const hasViolation = cp.rules.some((r) => violatedRules.has(r));
+      const icon = hasViolation
+        ? '<span style="color:#ef4444;font-size:18px;">&#10007;</span>'
+        : '<span style="color:#22c55e;font-size:18px;">&#10003;</span>';
+      const ruleLinks = cp.rules
+        .map((r) => {
+          const hit = violatedRules.has(r);
+          return `<span style="font-family:monospace;font-size:12px;padding:2px 6px;border-radius:3px;background:${hit ? '#fef2f2' : '#f0fdf4'};color:${hit ? '#ef4444' : '#22c55e'};">${r}</span>`;
+        })
+        .join(' ');
+      return `
+        <tr style="border-bottom:1px solid #f3f4f6;">
+          <td style="padding:8px 12px;text-align:center;">${icon}</td>
+          <td style="padding:8px 12px;font-weight:600;font-size:13px;color:#6b7280;white-space:nowrap;">${esc(cp.id)}</td>
+          <td style="padding:8px 12px;">${esc(cp.name)}</td>
+          <td style="padding:8px 12px;">${ruleLinks}</td>
+        </tr>`;
+    })
+    .join('');
+
+  const passCount = checkpoints.filter((cp) => !cp.rules.some((r) => violatedRules.has(r))).length;
+
+  const checkpointHtml = `
+    <div style="background:#fff;border-radius:12px;padding:24px;box-shadow:0 1px 3px rgba(0,0,0,0.1);margin-bottom:32px;">
+      <h2 style="margin:0 0 4px;font-size:20px;color:#111827;">AX Team Checkpoint Coverage</h2>
+      <p style="margin:0 0 16px;color:#6b7280;font-size:14px;">${passCount}/${checkpoints.length} checkpoints passing</p>
+      <table style="width:100%;border-collapse:collapse;">
+        <thead>
+          <tr style="border-bottom:2px solid #e5e7eb;">
+            <th style="padding:8px 12px;width:40px;"></th>
+            <th style="padding:8px 12px;text-align:left;font-size:13px;color:#6b7280;">ID</th>
+            <th style="padding:8px 12px;text-align:left;font-size:13px;color:#6b7280;">Checkpoint</th>
+            <th style="padding:8px 12px;text-align:left;font-size:13px;color:#6b7280;">Rules</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${checkpointRows}
+        </tbody>
+      </table>
+    </div>`;
+
   // --- Full page ---
   return `<!DOCTYPE html>
 <html lang="en">
@@ -240,6 +308,7 @@ export function generateHtmlReport(
   <div class="container">
     ${headerHtml}
     ${categoryHtml}
+    ${checkpointHtml}
     ${topIssuesHtml}
     ${filesHtml}
     <footer style="text-align:center;color:#9ca3af;font-size:12px;padding:16px 0;border-top:1px solid #e5e7eb;">

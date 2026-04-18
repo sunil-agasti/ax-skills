@@ -363,3 +363,40 @@ registerFixer('IA-006', (v, content) => {
     description: 'Remove orientation restriction from viewport',
   };
 });
+
+// KF-007: Add new window/tab warning to target="_blank" links
+registerFixer('KF-007', (v, content) => {
+  const lines = content.split('\n');
+  const line = lines[v.line - 1];
+  if (!line) return null;
+
+  let fixed = line;
+
+  // JSX: add aria-label with warning
+  if (line.includes('target="_blank"') || line.includes('target={"_blank"}')) {
+    const ariaMatch = line.match(/aria-label\s*=\s*["']([^"']*)["']/);
+    if (ariaMatch) {
+      // Append to existing aria-label
+      fixed = line.replace(ariaMatch[0], `aria-label="${ariaMatch[1]} (opens in new tab)"`);
+    } else {
+      // Add aria-label before target
+      fixed = line.replace(
+        /target\s*=\s*["'{]_blank["'}]/,
+        (m) => `aria-label="[TODO: link text] (opens in new tab)" ${m}`,
+      );
+    }
+  }
+
+  if (fixed === line) return null;
+
+  return {
+    ruleId: 'KF-007',
+    line: v.line,
+    column: 0,
+    endLine: v.line,
+    endColumn: line.length,
+    originalText: line,
+    replacementText: fixed,
+    description: 'Add "(opens in new tab)" warning to link',
+  };
+});

@@ -93,4 +93,30 @@ export const informationArchRules: Rule[] = [
     automatable: false,
     autoFixable: false,
   },
+  {
+    id: 'IA-009',
+    category: 'information-architecture',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Page title must be unique and descriptive',
+    description:
+      'Page titles must be unique, clear, and descriptive. Titles should follow a consistent pattern (e.g., Page Name — App Name).',
+    wcagCriteria: '2.4.2',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'IA-010',
+    category: 'information-architecture',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Interactive element state programmatically conveyed',
+    description:
+      'The current state of an interactive element (selected, focused, disabled) must be programmatically conveyed. Use aria-selected for tabs, aria-current for nav links, aria-disabled for disabled controls.',
+    wcagCriteria: '4.1.2',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
 ];
