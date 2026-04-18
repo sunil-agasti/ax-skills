@@ -44,10 +44,11 @@ ${rulesJson}
 
 ## Audit Workflow
 1. Run ax_audit to get the overall project score and identify problem areas
-2. Review MUST violations first — these are accessibility barriers
-3. Run ax_fix with dryRun=true to preview auto-fixes
-4. Apply fixes with ax_fix dryRun=false after review
-5. Re-audit to verify improvements`,
+2. The audit auto-generates an ax-report.html file in the project directory — tell the user about it and run \`open ax-report.html\` to open it in their browser
+3. Review MUST violations first — these are accessibility barriers
+4. Run ax_fix with dryRun=true to preview auto-fixes
+5. Apply fixes with ax_fix dryRun=false after review
+6. Re-audit to verify improvements`,
             },
           },
         ],
