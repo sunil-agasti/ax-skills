@@ -38,6 +38,17 @@ export function BadComponent() {
         <h1>Modal Title</h1>
         <p>Content</p>
       </div>
+
+      {/* KF-007: target="_blank" without warning */}
+      <a href="https://example.com" target="_blank">External Link</a>
+      <a href="https://docs.example.com" target="_blank">Documentation</a>
+
+      {/* IA-010: tab without aria-selected */}
+      <div role="tab">Overview</div>
+      <div role="tab">Details</div>
+
+      {/* IA-010: switch without aria-checked */}
+      <div role="switch">Dark mode</div>
     </div>
   );
 }

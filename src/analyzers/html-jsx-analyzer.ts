@@ -40,6 +40,9 @@ export class HtmlJsxAnalyzer implements Analyzer {
     this.checkOrientationLockHtml(lines, ctx, violations);
     this.checkSkipLinkHtml(ctx, violations);
     this.checkKeyboardHandlersHtml(lines, ctx, violations);
+    this.checkPageTitleHtml(ctx, violations);
+    this.checkTargetBlankHtml(lines, ctx, violations);
+    this.checkAriaRequiredHtml(lines, ctx, violations);
 
     return violations;
   }
@@ -228,6 +231,78 @@ export class HtmlJsxAnalyzer implements Analyzer {
 
   // --- JSX/TSX analysis using Babel AST ---
 
+  private checkPageTitleHtml(ctx: AnalyzerContext, violations: Violation[]): void {
+    const content = ctx.fileContent;
+    const titleMatch = content.match(/<title\b[^>]*>([\s\S]*?)<\/title>/i);
+    const isPage = ctx.filePath.includes('index.html') || ctx.filePath.includes('.html');
+
+    if (!isPage) return;
+
+    if (!titleMatch) {
+      violations.push({
+        ruleId: 'IA-009', severity: 'SHOULD', file: ctx.filePath, line: 1, column: 0,
+        message: 'HTML page missing <title> element',
+        suggestion: 'Add a descriptive <title>Page Name — App Name</title> in <head>',
+        autoFixAvailable: false,
+      });
+    } else {
+      const titleText = titleMatch[1].trim();
+      const genericTitles = ['untitled', 'home', 'page', 'document', 'title'];
+      if (!titleText || genericTitles.includes(titleText.toLowerCase()) || titleText.length < 3) {
+        const lineNum = content.slice(0, titleMatch.index).split('\n').length;
+        violations.push({
+          ruleId: 'IA-009', severity: 'SHOULD', file: ctx.filePath, line: lineNum, column: 0,
+          message: `Page title "${titleText}" is too generic or empty`,
+          suggestion: 'Use a descriptive title following pattern: Page Name — App Name',
+          autoFixAvailable: false,
+        });
+      }
+    }
+  }
+
+  private checkTargetBlankHtml(lines: string[], ctx: AnalyzerContext, violations: Violation[]): void {
+    const linkPattern = /<a\s[^>]*target\s*=\s*["']_blank["'][^>]*>/gi;
+    for (let i = 0; i < lines.length; i++) {
+      let match;
+      while ((match = linkPattern.exec(lines[i])) !== null) {
+        const tag = match[0];
+        const hasWarning =
+          /opens?\s+in\s+(a\s+)?new\s+(window|tab)/i.test(lines[i]) ||
+          /aria-label\s*=\s*["'][^"']*new\s+(window|tab)/i.test(tag) ||
+          /visually-hidden/i.test(lines[i]) ||
+          /sr-only/i.test(lines[i]);
+
+        if (!hasWarning) {
+          violations.push({
+            ruleId: 'KF-007', severity: 'MUST', file: ctx.filePath, line: i + 1, column: match.index,
+            message: 'Link opens in new window/tab without warning to users',
+            suggestion: 'Add visually hidden text "(opens in new tab)" or include in aria-label',
+            autoFixAvailable: true,
+          });
+        }
+      }
+    }
+  }
+
+  private checkAriaRequiredHtml(lines: string[], ctx: AnalyzerContext, violations: Violation[]): void {
+    const content = lines.join('\n');
+    // Check elements with role that should have aria-required
+    const rolePattern = /<[^>]+role\s*=\s*["'](textbox|combobox|listbox|spinbutton)[^>]*>/gi;
+    let match;
+    while ((match = rolePattern.exec(content)) !== null) {
+      const tag = match[0];
+      if (/\brequired\b/i.test(tag) && !/aria-required/i.test(tag)) {
+        const lineNum = content.slice(0, match.index).split('\n').length;
+        violations.push({
+          ruleId: 'FM-001', severity: 'MUST', file: ctx.filePath, line: lineNum, column: 0,
+          message: 'Custom control has required but missing aria-required="true"',
+          suggestion: 'Add aria-required="true" for assistive technology support',
+          autoFixAvailable: true,
+        });
+      }
+    }
+  }
+
   private analyzeJsx(ctx: AnalyzerContext): Violation[] {
     const violations: Violation[] = [];
     let ast: any;
@@ -311,6 +386,21 @@ export class HtmlJsxAnalyzer implements Analyzer {
           const href = this.jsxGetAttrValue(node, 'href');
           if (typeof href === 'string' && (href.startsWith('#main') || href === '#content')) {
             hasSkipLink.value = true;
+          }
+
+          // KF-007: target="_blank" without warning
+          const target = this.jsxGetAttrValue(node, 'target');
+          if (target === '_blank') {
+            const ariaLabel = this.jsxGetAttrValue(node, 'aria-label');
+            const hasWarningInLabel = typeof ariaLabel === 'string' && /new\s+(window|tab)/i.test(ariaLabel);
+            if (!hasWarningInLabel) {
+              violations.push({
+                ruleId: 'KF-007', severity: 'MUST', file: ctx.filePath, line, column: col,
+                message: 'Link opens in new window/tab without warning to users',
+                suggestion: 'Add aria-label with "(opens in new tab)" or visually hidden warning text',
+                autoFixAvailable: true,
+              });
+            }
           }
         }
       },

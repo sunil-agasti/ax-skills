@@ -76,4 +76,17 @@ export const keyboardFocusRules: Rule[] = [
     automatable: true,
     autoFixable: true,
   },
+  {
+    id: 'KF-007',
+    category: 'keyboard-focus',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'New window links must warn users',
+    description:
+      'Links that open in a new window/tab (target="_blank") must warn users. Add visually hidden text "(opens in new tab)" or include warning in aria-label.',
+    wcagCriteria: '3.2.5',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: true,
+  },
 ];
