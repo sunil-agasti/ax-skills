@@ -10,7 +10,6 @@ import { log, logError } from '../utils/logger.js';
 import { generateHtmlReport } from '../report/html-reporter.js';
 import { writeFile } from 'fs/promises';
 import { resolve } from 'path';
-import { exec } from 'child_process';
 
 export function registerAuditTool(server: McpServer): void {
   server.tool(
@@ -101,22 +100,22 @@ export function registerAuditTool(server: McpServer): void {
         log(`Audit complete: ${score.overallScore}/100 (${filtered.length} violations in ${filesAnalyzed} files)`);
 
         // Auto-generate HTML report
+        let reportPath = '';
         try {
           const html = generateHtmlReport(score, filtered, projectPath);
-          const reportPath = resolve(projectPath, 'ax-report.html');
+          reportPath = resolve(projectPath, 'ax-report.html');
           await writeFile(reportPath, html, 'utf-8');
           log(`HTML report saved to ${reportPath}`);
-
-          // Open in browser
-          const openCmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
-          exec(`${openCmd} "${reportPath}"`);
         } catch (e) {
           logError('Failed to generate HTML report', e);
         }
 
         return ok({
           ...score,
-          reportPath: resolve(projectPath, 'ax-report.html'),
+          reportPath,
+          reportInstruction: reportPath
+            ? `HTML report generated at: ${reportPath} — Open this file in a browser to view the full visual report with scores, checkpoint coverage, and file-by-file details. Run: open "${reportPath}"`
+            : undefined,
           violations: filtered.map((v) => ({
             ruleId: v.ruleId,
             severity: v.severity,
