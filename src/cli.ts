@@ -10,6 +10,7 @@ import { Violation } from './rules/types.js';
 import { AnalyzerContext } from './analyzers/types.js';
 import { writeFile } from 'fs/promises';
 import { generateHtmlReport } from './report/html-reporter.js';
+import { exec } from 'child_process';
 
 const program = new Command();
 
@@ -85,6 +86,8 @@ program
       await writeFile(outPath, html, 'utf-8');
       console.log(score.summary);
       console.log(`\nHTML report saved to: ${outPath}`);
+      const openCmd = process.platform === 'darwin' ? 'open' : process.platform === 'win32' ? 'start' : 'xdg-open';
+      exec(`${openCmd} "${outPath}"`);
     } else {
       console.log(score.summary);
     }

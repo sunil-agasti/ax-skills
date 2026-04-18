@@ -66,15 +66,16 @@ export function generateHtmlReport(
 
   // --- Header ---
   const overallColor = scoreColor(score.overallScore);
+  const scoreLabel = score.overallScore >= 80 ? 'Passing' : score.overallScore >= 50 ? 'Needs Work' : 'Critical';
   const headerHtml = `
     <div style="text-align:center;padding:32px 0 24px;">
       <h1 style="margin:0;font-size:28px;color:#111827;">AX Accessibility Report</h1>
       <p style="color:#6b7280;margin:4px 0 0;">${esc(projectName)} &mdash; ${esc(date)}</p>
     </div>
-    <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:32px;">
+    <div style="display:flex;gap:24px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;">
       <div style="text-align:center;background:#fff;border-radius:12px;padding:24px 32px;box-shadow:0 1px 3px rgba(0,0,0,0.1);min-width:160px;">
-        <div style="font-size:48px;font-weight:700;color:${overallColor};">${score.overallScore}</div>
-        <div style="color:#6b7280;font-size:14px;">Overall Score</div>
+        <div style="font-size:48px;font-weight:700;color:${overallColor};">${score.overallScore}<span style="font-size:20px;color:#9ca3af;">/100</span></div>
+        <div style="color:${overallColor};font-size:14px;font-weight:600;">${scoreLabel}</div>
       </div>
       <div style="text-align:center;background:#fff;border-radius:12px;padding:24px 32px;box-shadow:0 1px 3px rgba(0,0,0,0.1);min-width:120px;">
         <div style="font-size:48px;font-weight:700;color:#111827;">${score.filesAnalyzed}</div>
@@ -88,6 +89,16 @@ export function generateHtmlReport(
         <div style="font-size:48px;font-weight:700;color:#ef4444;">${score.criticalViolations}</div>
         <div style="color:#6b7280;font-size:14px;">Critical (MUST)</div>
       </div>
+    </div>
+    <div style="text-align:center;margin-bottom:32px;">
+      <p style="color:#6b7280;font-size:13px;margin:0;">
+        Score starts at 100. Each violation deducts points: <strong style="color:#ef4444;">MUST = -10</strong> &middot; <strong style="color:#f97316;">SHOULD = -4</strong> &middot; <strong style="color:#3b82f6;">MAY = -1</strong>
+      </p>
+      <p style="color:#6b7280;font-size:13px;margin:4px 0 0;">
+        <span style="color:#22c55e;">&#9679; 80-100 Passing</span> &middot;
+        <span style="color:#eab308;">&#9679; 50-79 Needs Work</span> &middot;
+        <span style="color:#ef4444;">&#9679; 0-49 Critical</span>
+      </p>
     </div>`;
 
   // --- Category Breakdown ---
