@@ -13,7 +13,7 @@ Scan any project for accessibility violations. Get scores. Auto-fix issues.
 
 Works as a **Claude Code MCP server** or a **standalone CLI**.
 
-[Quick Start](#-quick-start) &#8226; [Rules](#-44-rules) &#8226; [Architecture](#-architecture) &#8226; [CLI Usage](#-cli-usage) &#8226; [MCP Integration](#-mcp-integration)
+[Quick Start](#quick-start) &#8226; [Rules](#44-rules) &#8226; [Architecture](#architecture) &#8226; [CLI Usage](#cli-usage) &#8226; [MCP Integration](#mcp-integration)
 
 </div>
 
