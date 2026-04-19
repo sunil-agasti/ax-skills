@@ -126,20 +126,21 @@ export function registerAuditTool(server: McpServer): void {
         }
 
         return ok({
-          ...score,
+          overallScore: score.overallScore,
+          filesAnalyzed: score.filesAnalyzed,
+          totalViolations: score.totalViolations,
+          criticalViolations: score.criticalViolations,
+          categoryScores: score.categoryScores,
+          topIssues: score.topIssues,
           reportPath,
           reportUrl: reportPath ? `file://${reportPath}` : undefined,
-          reportInstruction: reportPath
-            ? `\n📊 HTML Report: file://${reportPath}\n\nThe report has been auto-opened in your browser. If not, click the link above or run: open "${reportPath}"`
-            : undefined,
-          violations: filtered.map((v) => ({
+          summary: `Accessibility Audit Complete: ${score.overallScore}/100 (${score.totalViolations} violations, ${score.criticalViolations} critical). HTML report auto-opened in browser at ${reportPath}. Ask the user: "Would you like me to fix the accessibility issues?"`,
+          topViolations: filtered.slice(0, 30).map((v) => ({
             ruleId: v.ruleId,
             severity: v.severity,
             file: v.file,
             line: v.line,
-            column: v.column,
             message: v.message,
-            suggestion: v.suggestion,
             autoFixAvailable: v.autoFixAvailable,
           })),
         });
