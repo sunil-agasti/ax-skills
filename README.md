@@ -81,6 +81,30 @@ npm run build
 
 If you already have this file, merge these entries into your existing config — don't replace the whole file.
 
+**Option A: After `npm install -g ax-mcp`** (once published to npm)
+
+```json
+{
+  "permissions": {
+    "allow": [
+      "mcp__ax-mcp__ax_audit",
+      "mcp__ax-mcp__ax_audit_file",
+      "mcp__ax-mcp__ax_fix",
+      "mcp__ax-mcp__ax_rules",
+      "mcp__ax-mcp__ax_sync_rules"
+    ]
+  },
+  "mcpServers": {
+    "ax-mcp": {
+      "command": "ax-mcp",
+      "args": ["serve"]
+    }
+  }
+}
+```
+
+**Option B: Using local clone** (before npm publish)
+
 ```json
 {
   "permissions": {
@@ -95,14 +119,13 @@ If you already have this file, merge these entries into your existing config —
   "mcpServers": {
     "ax-mcp": {
       "command": "node",
-      "args": ["/absolute/path/to/ax-mcp/dist/index.js"],
-      "cwd": "/absolute/path/to/ax-mcp"
+      "args": ["/absolute/path/to/ax-mcp/dist/cli.js", "serve"]
     }
   }
 }
 ```
 
-> Replace `/absolute/path/to/ax-mcp` with the actual path where you cloned the repo (e.g., `/Users/yourname/ax-mcp`). The `cwd` field is required so Node.js can find the dependencies.
+> Replace `/absolute/path/to/ax-mcp` with the actual path where you cloned the repo.
 
 **Step 3:** Restart Claude Code
 
