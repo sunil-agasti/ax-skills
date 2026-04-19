@@ -68,23 +68,56 @@ node dist/cli.js audit /path/to/your/project
 
 ### As a Claude Code MCP Server
 
-Add to `~/.claude/settings.local.json`:
+**Step 1:** Clone & build (one-time)
+
+```bash
+git clone https://github.com/sunilkumaragasti/ax-mcp.git
+cd ax-mcp
+npm install
+npm run build
+```
+
+**Step 2:** Add to `~/.claude/settings.local.json`
+
+If you already have this file, merge these entries into your existing config — don't replace the whole file.
 
 ```json
 {
+  "permissions": {
+    "allow": [
+      "mcp__ax-mcp__ax_audit",
+      "mcp__ax-mcp__ax_audit_file",
+      "mcp__ax-mcp__ax_fix",
+      "mcp__ax-mcp__ax_rules",
+      "mcp__ax-mcp__ax_sync_rules"
+    ]
+  },
   "mcpServers": {
     "ax-mcp": {
       "command": "node",
-      "args": ["/path/to/ax-mcp/dist/index.js"]
+      "args": ["/absolute/path/to/ax-mcp/dist/index.js"],
+      "cwd": "/absolute/path/to/ax-mcp"
     }
   }
 }
 ```
 
-Restart Claude Code, then:
-- *"Audit this project for accessibility"* — triggers `ax_audit`
-- *"What AX rules do you check?"* — triggers `ax_rules`
-- *"Fix the accessibility issues"* — triggers `ax_fix`
+> Replace `/absolute/path/to/ax-mcp` with the actual path where you cloned the repo (e.g., `/Users/yourname/ax-mcp`). The `cwd` field is required so Node.js can find the dependencies.
+
+**Step 3:** Restart Claude Code
+
+**Step 4:** Open any project and type:
+
+```
+audit this project for accessibility
+```
+
+The audit runs automatically, generates an `ax-report.html` with full visual results, and opens it in your browser.
+
+**Other commands you can use:**
+- *"Fix the accessibility issues"* — auto-fixes what it can
+- *"Audit just this file: src/App.tsx"* — single file audit
+- *"What AX rules do you check?"* — lists all 47 rules
 
 ---
 
