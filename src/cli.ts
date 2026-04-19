@@ -272,14 +272,12 @@ program
   .command('setup')
   .description('Auto-configure Claude Code to use ax-mcp')
   .action(async () => {
-    const { readFile, writeFile: writeF, mkdir } = await import('fs/promises');
+    const { readFile, writeFile: writeF, mkdir, access } = await import('fs/promises');
     const { homedir } = await import('os');
 
-    const claudeDir = join(homedir(), '.claude');
-    const settingsPath = join(claudeDir, 'settings.local.json');
-
-    // Find ax-mcp binary path
     const binPath = process.argv[1];
+    const home = homedir();
+    const configured: string[] = [];
 
     const axMcpPermissions = [
       'mcp__ax-mcp__ax_audit',
@@ -289,12 +287,32 @@ program
       'mcp__ax-mcp__ax_sync_rules',
     ];
 
-    const axMcpServer = {
+    const axMcpServerStdio = {
+      type: 'stdio',
       command: 'node',
       args: [binPath, 'serve'],
     };
 
-    // Read existing settings or create new
+    const axMcpServerSimple = {
+      command: 'node',
+      args: [binPath, 'serve'],
+    };
+
+    // --- Config 1: ~/.claude.json (Apple Claude Code) ---
+    const claudeJsonPath = join(home, '.claude.json');
+    try {
+      await access(claudeJsonPath);
+      const raw = await readFile(claudeJsonPath, 'utf-8');
+      const config = JSON.parse(raw);
+      if (!config.mcpServers) config.mcpServers = {};
+      config.mcpServers['ax-mcp'] = axMcpServerStdio;
+      await writeF(claudeJsonPath, JSON.stringify(config, null, 2), 'utf-8');
+      configured.push(claudeJsonPath);
+    } catch { /* file doesn't exist, skip */ }
+
+    // --- Config 2: ~/.claude/settings.local.json (standard Claude Code) ---
+    const claudeDir = join(home, '.claude');
+    const settingsPath = join(claudeDir, 'settings.local.json');
     let settings: any = {};
     try {
       const existing = await readFile(settingsPath, 'utf-8');
@@ -303,7 +321,6 @@ program
       await mkdir(claudeDir, { recursive: true });
     }
 
-    // Merge permissions
     if (!settings.permissions) settings.permissions = {};
     if (!settings.permissions.allow) settings.permissions.allow = [];
     for (const perm of axMcpPermissions) {
@@ -311,17 +328,16 @@ program
         settings.permissions.allow.push(perm);
       }
     }
-
-    // Add MCP server
     if (!settings.mcpServers) settings.mcpServers = {};
-    settings.mcpServers['ax-mcp'] = axMcpServer;
-
+    settings.mcpServers['ax-mcp'] = axMcpServerSimple;
     await writeF(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
+    configured.push(settingsPath);
 
     console.log(`
   ax-mcp setup complete!
 
-  Configured: ${settingsPath}
+  Configured:
+${configured.map((p) => `    - ${p}`).join('\n')}
 
   MCP Server:  node ${binPath} serve
   Permissions: All 5 ax-mcp tools auto-allowed
