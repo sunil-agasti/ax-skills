@@ -77,55 +77,15 @@ npm install
 npm run build
 ```
 
-**Step 2:** Add to `~/.claude/settings.local.json`
+**Step 2:** Run setup (auto-configures Claude Code)
 
-If you already have this file, merge these entries into your existing config — don't replace the whole file.
-
-**Option A: After `npm install -g ax-mcp`** (once published to npm)
-
-```json
-{
-  "permissions": {
-    "allow": [
-      "mcp__ax-mcp__ax_audit",
-      "mcp__ax-mcp__ax_audit_file",
-      "mcp__ax-mcp__ax_fix",
-      "mcp__ax-mcp__ax_rules",
-      "mcp__ax-mcp__ax_sync_rules"
-    ]
-  },
-  "mcpServers": {
-    "ax-mcp": {
-      "command": "ax-mcp",
-      "args": ["serve"]
-    }
-  }
-}
+```bash
+ax-mcp setup
+# or if not installed globally:
+node dist/cli.js setup
 ```
 
-**Option B: Using local clone** (before npm publish)
-
-```json
-{
-  "permissions": {
-    "allow": [
-      "mcp__ax-mcp__ax_audit",
-      "mcp__ax-mcp__ax_audit_file",
-      "mcp__ax-mcp__ax_fix",
-      "mcp__ax-mcp__ax_rules",
-      "mcp__ax-mcp__ax_sync_rules"
-    ]
-  },
-  "mcpServers": {
-    "ax-mcp": {
-      "command": "node",
-      "args": ["/absolute/path/to/ax-mcp/dist/cli.js", "serve"]
-    }
-  }
-}
-```
-
-> Replace `/absolute/path/to/ax-mcp` with the actual path where you cloned the repo.
+This automatically adds ax-mcp to `~/.claude/settings.local.json` with all permissions. Existing settings are preserved.
 
 **Step 3:** Restart Claude Code
 
@@ -136,6 +96,13 @@ audit this project for accessibility
 ```
 
 The audit runs automatically, generates an `ax-report.html` with full visual results, and opens it in your browser.
+
+**After npm publish**, setup becomes even simpler:
+
+```bash
+npm install -g ax-mcp
+ax-mcp setup
+```
 
 **Other commands you can use:**
 - *"Fix the accessibility issues"* — auto-fixes what it can

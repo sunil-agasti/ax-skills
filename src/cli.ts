@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { Command } from 'commander';
-import { resolve } from 'path';
+import { resolve, join } from 'path';
 import { discoverFiles, readFileContent } from './utils/file-discovery.js';
 import { getFileType, getAnalyzersForFileType } from './analyzers/registry.js';
 import { calculateProjectScore, calculateFileScore, calculateCategoryScores } from './scoring/index.js';
@@ -265,6 +265,74 @@ program
       console.error(`Sync failed: ${e instanceof Error ? e.message : e}`);
       process.exit(1);
     }
+  });
+
+// --- ax-mcp setup ---
+program
+  .command('setup')
+  .description('Auto-configure Claude Code to use ax-mcp')
+  .action(async () => {
+    const { readFile, writeFile: writeF, mkdir } = await import('fs/promises');
+    const { homedir } = await import('os');
+
+    const claudeDir = join(homedir(), '.claude');
+    const settingsPath = join(claudeDir, 'settings.local.json');
+
+    // Find ax-mcp binary path
+    const binPath = process.argv[1];
+
+    const axMcpPermissions = [
+      'mcp__ax-mcp__ax_audit',
+      'mcp__ax-mcp__ax_audit_file',
+      'mcp__ax-mcp__ax_fix',
+      'mcp__ax-mcp__ax_rules',
+      'mcp__ax-mcp__ax_sync_rules',
+    ];
+
+    const axMcpServer = {
+      command: 'node',
+      args: [binPath, 'serve'],
+    };
+
+    // Read existing settings or create new
+    let settings: any = {};
+    try {
+      const existing = await readFile(settingsPath, 'utf-8');
+      settings = JSON.parse(existing);
+    } catch {
+      await mkdir(claudeDir, { recursive: true });
+    }
+
+    // Merge permissions
+    if (!settings.permissions) settings.permissions = {};
+    if (!settings.permissions.allow) settings.permissions.allow = [];
+    for (const perm of axMcpPermissions) {
+      if (!settings.permissions.allow.includes(perm)) {
+        settings.permissions.allow.push(perm);
+      }
+    }
+
+    // Add MCP server
+    if (!settings.mcpServers) settings.mcpServers = {};
+    settings.mcpServers['ax-mcp'] = axMcpServer;
+
+    await writeF(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
+
+    console.log(`
+  ax-mcp setup complete!
+
+  Configured: ${settingsPath}
+
+  MCP Server:  node ${binPath} serve
+  Permissions: All 5 ax-mcp tools auto-allowed
+
+  Next steps:
+    1. Restart Claude Code
+    2. Open any project
+    3. Type: audit this project for accessibility
+
+  The HTML report will auto-open in your browser.
+`);
   });
 
 // --- ax-mcp serve ---
