@@ -47,11 +47,20 @@ export function calculateCategoryScores(violations: Violation[]): CategoryScore[
 
   return categories.map((category) => {
     const catViolations = violations.filter((v) => ruleToCategory[v.ruleId] === category);
-    const deductions = catViolations.reduce((sum, v) => sum + SEVERITY_WEIGHT[v.severity], 0);
+
+    // Score as percentage of files without violations in this category
+    const affectedFiles = new Set(catViolations.map((v) => v.file));
+    const totalFilesWithContent = new Set(violations.map((v) => v.file)).size || 1;
+    const cleanRatio = 1 - affectedFiles.size / totalFilesWithContent;
+    const avgDeductionPerFile = affectedFiles.size > 0
+      ? catViolations.reduce((sum, v) => sum + SEVERITY_WEIGHT[v.severity], 0) / affectedFiles.size
+      : 0;
+    const fileScore = Math.max(0, 100 - avgDeductionPerFile);
+    const score = Math.round(cleanRatio * 100 + (1 - cleanRatio) * fileScore);
 
     return {
       category,
-      score: Math.max(0, 100 - deductions),
+      score,
       totalChecks: catViolations.length > 0 ? catViolations.length : 1,
       violations: catViolations.length,
     };
