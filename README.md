@@ -4,16 +4,17 @@
 
 **Full-Stack Accessibility Auditing & Auto-Fix Agent**
 
-[![Node.js](https://img.shields.io/badge/Node.js-22+-339933?logo=node.js&logoColor=white)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![MCP](https://img.shields.io/badge/MCP-1.29-8B5CF6?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9IndoaXRlIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEyIDJMNiAxMmw2IDEwIDYtMTBMMTIgMnoiLz48L3N2Zz4=)](https://modelcontextprotocol.io)
+[![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)](https://nodejs.org)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?logo=typescript&logoColor=white)](https://typescriptlang.org)
+[![MCP](https://img.shields.io/badge/MCP-1.29-8B5CF6)](https://modelcontextprotocol.io)
+[![Rules](https://img.shields.io/badge/Rules-59-22c55e)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Scan any project for accessibility violations. Get scores. Auto-fix issues.
 
 Works as a **Claude Code MCP server** or a **standalone CLI**.
 
-[Quick Start](#quick-start) &#8226; [Rules](#44-rules) &#8226; [Architecture](#architecture) &#8226; [CLI Usage](#cli-usage) &#8226; [MCP Integration](#mcp-integration)
+[Quick Start](#quick-start) &#8226; [59 Rules](#59-rules) &#8226; [HTML Report](#html-report) &#8226; [Architecture](#architecture) &#8226; [CLI Usage](#cli-usage) &#8226; [MCP Integration](#mcp-integration)
 
 </div>
 
@@ -25,11 +26,11 @@ Works as a **Claude Code MCP server** or a **standalone CLI**.
 
 | Standard | Coverage |
 |----------|----------|
-| **Apple AA+ Standard v4.1.1** | Typography, information architecture, color, interaction |
+| **Apple AA+ Standard v4.1.1** | Typography, information architecture, color, visual indicators, animation, interaction |
 | **WCAG 2.1 / 2.2 (AA level)** | Perceivable, operable, understandable, robust |
-| **Apple Human Interface Guidelines** | Dynamic Type, VoiceOver, touch targets |
+| **Apple Human Interface Guidelines** | Dynamic Type, VoiceOver, touch targets, reduce motion |
 
-It analyzes **JSX/TSX** and **CSS/SCSS** files to find violations, calculates an accessibility score (0-100) per file and per category, and can **auto-fix 18 rule types** with a single command.
+It analyzes **HTML**, **JSX/TSX**, and **CSS/SCSS** files to find violations, calculates an accessibility score (0-100) per file and per category, generates a **visual HTML report** that auto-opens in your browser, and can **auto-fix 18 rule types** with a single command.
 
 ---
 
@@ -38,13 +39,14 @@ It analyzes **JSX/TSX** and **CSS/SCSS** files to find violations, calculates an
 ### As a CLI
 
 ```bash
-# Install globally from npm
-npm install -g ax-mcp
+# Install from local clone
+git clone https://github.pie.apple.com/s-agasti/ax-mcp.git
+cd ax-mcp && npm install && npm run build && npm install -g .
 
-# Audit any project
-ax-mcp audit /path/to/your/project
+# Audit any project (generates HTML report + opens in browser)
+ax-mcp audit /path/to/your/project --format html
 
-# See all rules
+# See all 59 rules
 ax-mcp rules
 
 # Preview auto-fixes (dry run)
@@ -54,38 +56,25 @@ ax-mcp fix /path/to/your/project
 ax-mcp fix /path/to/your/project --apply
 ```
 
-<details>
-<summary>Developing locally (clone & build)</summary>
+### As a Claude Code MCP Server (Recommended)
+
+**Step 1:** Clone, build & install
 
 ```bash
-git clone https://github.com/sunilkumaragasti/ax-mcp.git
+git clone https://github.pie.apple.com/s-agasti/ax-mcp.git
 cd ax-mcp
 npm install
 npm run build
-node dist/cli.js audit /path/to/your/project
-```
-</details>
-
-### As a Claude Code MCP Server
-
-**Step 1:** Clone & build (one-time)
-
-```bash
-git clone https://github.com/sunilkumaragasti/ax-mcp.git
-cd ax-mcp
-npm install
-npm run build
+npm install -g .
 ```
 
 **Step 2:** Run setup (auto-configures Claude Code)
 
 ```bash
 ax-mcp setup
-# or if not installed globally:
-node dist/cli.js setup
 ```
 
-This automatically adds ax-mcp to `~/.claude/settings.local.json` with all permissions. Existing settings are preserved.
+This automatically adds ax-mcp to both `~/.claude.json` and `~/.claude/settings.local.json` with all tool permissions. Existing settings are preserved.
 
 **Step 3:** Restart Claude Code
 
@@ -95,132 +84,31 @@ This automatically adds ax-mcp to `~/.claude/settings.local.json` with all permi
 audit this project for accessibility
 ```
 
-The audit runs automatically, generates an `ax-report.html` with full visual results, and opens it in your browser.
-
-**After npm publish**, setup becomes even simpler:
-
-```bash
-npm install -g ax-mcp
-ax-mcp setup
-```
+The audit runs automatically, generates `ax-report.html` with full visual results, and opens it in your browser. Claude then asks if you want to fix the issues.
 
 **Other commands you can use:**
 - *"Fix the accessibility issues"* — auto-fixes what it can
 - *"Audit just this file: src/App.tsx"* — single file audit
-- *"What AX rules do you check?"* — lists all 47 rules
+- *"What AX rules do you check?"* — lists all 59 rules
 
 ---
 
-## Architecture
+## HTML Report
 
-```
-┌─────────────────────────────────────────────────────────────────────┐
-│                          ax-mcp                                     │
-│                                                                     │
-│  ┌──────────────┐    ┌──────────────┐    ┌────────────────────┐    │
-│  │  MCP Server   │    │  CLI Binary   │    │  MCP Resources     │    │
-│  │  (stdio)      │    │  (commander)  │    │  ax://rules/*      │    │
-│  │               │    │               │    │                    │    │
-│  │  5 Tools:     │    │  Commands:    │    │  Pre-hook context  │    │
-│  │  ax_audit     │    │  audit        │    │  for Claude        │    │
-│  │  ax_audit_file│    │  audit-file   │    └────────────────────┘    │
-│  │  ax_fix       │    │  fix          │                              │
-│  │  ax_rules     │    │  rules        │                              │
-│  │  ax_sync_rules│    │  sync-rules   │                              │
-│  └──────┬───────┘    └──────┬───────┘                              │
-│         │                   │                                       │
-│         └─────────┬─────────┘                                       │
-│                   │                                                  │
-│                   ▼                                                  │
-│  ┌─────────────────────────────────────────────────────────────┐    │
-│  │                    Rules Engine (44 rules)                   │    │
-│  │                                                              │    │
-│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────┐   │    │
-│  │  │Color     │ │Typography│ │Keyboard  │ │Images &      │   │    │
-│  │  │Contrast  │ │(11 rules)│ │& Focus   │ │ARIA          │   │    │
-│  │  │(4 rules) │ │          │ │(6 rules) │ │(3 rules)     │   │    │
-│  │  └──────────┘ └──────────┘ └──────────┘ └──────────────┘   │    │
-│  │  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────┐   │    │
-│  │  │Info Arch │ │Touch     │ │Headings  │ │Responsive-   │   │    │
-│  │  │(8 rules) │ │Targets   │ │(3 rules) │ │ness          │   │    │
-│  │  │          │ │(2 rules) │ │          │ │(3 rules)     │   │    │
-│  │  └──────────┘ └──────────┘ └──────────┘ └──────────────┘   │    │
-│  │  ┌──────────┐                                                │    │
-│  │  │Forms &   │                                                │    │
-│  │  │Modals    │                                                │    │
-│  │  │(4 rules) │                                                │    │
-│  │  └──────────┘                                                │    │
-│  └──────────────────────────┬──────────────────────────────────┘    │
-│                              │                                       │
-│                              ▼                                       │
-│  ┌─────────────────────────────────────────────────────────────┐    │
-│  │                      Analyzers                               │    │
-│  │                                                              │    │
-│  │  ┌─────────────────┐  ┌──────────────┐  ┌───────────────┐  │    │
-│  │  │  HTML/JSX        │  │  CSS          │  │  Component    │  │    │
-│  │  │  Analyzer        │  │  Analyzer     │  │  Analyzer     │  │    │
-│  │  │                  │  │               │  │               │  │    │
-│  │  │  Babel Parser    │  │  PostCSS      │  │  Babel Parser │  │    │
-│  │  │  + AST Walker    │  │  AST Walker   │  │  + AST Walker │  │    │
-│  │  │                  │  │               │  │               │  │    │
-│  │  │  Checks:         │  │  Checks:      │  │  Checks:      │  │    │
-│  │  │  - alt text      │  │  - contrast   │  │  - aria-labels│  │    │
-│  │  │  - headings      │  │  - font-size  │  │  - dialogs    │  │    │
-│  │  │  - keyboard      │  │  - font-weight│  │  - tab index  │  │    │
-│  │  │  - skip links    │  │  - focus      │  │  - inline     │  │    │
-│  │  │  - forms         │  │  - touch size │  │    styles     │  │    │
-│  │  │  - orientation   │  │  - text-align │  │  - duplicates │  │    │
-│  │  └─────────────────┘  └──────────────┘  └───────────────┘  │    │
-│  └──────────────────────────┬──────────────────────────────────┘    │
-│                              │                                       │
-│                    ┌─────────┴─────────┐                            │
-│                    ▼                   ▼                             │
-│  ┌──────────────────────┐  ┌──────────────────────┐                │
-│  │   Scoring Engine      │  │   Fixer Engine        │                │
-│  │                       │  │                       │                │
-│  │  MUST  = -10 pts      │  │  18 auto-fix rules    │                │
-│  │  SHOULD= -4 pts       │  │  Dry-run by default   │                │
-│  │  MAY   = -1 pt        │  │  Bottom-up patching   │                │
-│  │                       │  │  Diff preview          │                │
-│  │  Per-file scores      │  │                       │                │
-│  │  Per-category scores  │  │  Generates:           │                │
-│  │  Overall project score│  │  - EditOperations     │                │
-│  └──────────────────────┘  │  - FilePatch diffs     │                │
-│                             └──────────────────────┘                │
-│                                                                     │
-│  ┌─────────────────────────────────────────────────────────────┐    │
-│  │                   Utilities                                  │    │
-│  │                                                              │    │
-│  │  ┌────────────┐  ┌─────────────┐  ┌──────────────────────┐ │    │
-│  │  │ Color      │  │ File        │  │ AST Helpers          │ │    │
-│  │  │ Contrast   │  │ Discovery   │  │ (custom walker,      │ │    │
-│  │  │ Calculator │  │ (fast-glob) │  │  no @babel/traverse) │ │    │
-│  │  │ (WCAG)     │  │             │  │                      │ │    │
-│  │  └────────────┘  └─────────────┘  └──────────────────────┘ │    │
-│  └─────────────────────────────────────────────────────────────┘    │
-└─────────────────────────────────────────────────────────────────────┘
-```
+Every audit automatically generates `ax-report.html` in the project directory and opens it in your browser. The report includes:
 
-### Data Flow
-
-```
-  Project Folder
-       │
-       ▼
-  ┌──────────┐     ┌────────────┐     ┌──────────┐     ┌────────────┐
-  │ Discover  │────▶│  Analyze   │────▶│  Score   │────▶│   Report   │
-  │ Files     │     │  (3 pass)  │     │ (weight) │     │  (or Fix)  │
-  └──────────┘     └────────────┘     └──────────┘     └────────────┘
-   fast-glob        Babel AST          MUST=10          JSON + text
-   .tsx .css         PostCSS           SHOULD=4          summary
-   .jsx .scss        Regex             MAY=1             diff preview
-```
+- **Overall score** with pass/fail label (Passing >=80, Needs Work 50-79, Critical <50)
+- **Scoring legend** — MUST=-10, SHOULD=-4, MAY=-1 deductions
+- **Category score bars** for all 9 categories
+- **AX Team Checkpoint Coverage** — pass/fail for all 19 QA checkpoints
+- **Top Issues table** with severity badges, rule IDs, descriptions, affected files, and counts
+- **File-by-File Report** — collapsible sections per file with every violation: line number, message, code snippet, fix suggestion, and auto-fix badge
 
 ---
 
-## 44 Rules
+## 59 Rules
 
-### Color & Contrast
+### Color & Contrast — 4 rules
 
 | ID | Severity | Rule | Auto-Fix |
 |----|----------|------|:--------:|
@@ -229,7 +117,7 @@ ax-mcp setup
 | CC-003 | MUST | Non-text UI element contrast >= 3:1 | |
 | CC-004 | MUST | No color-alone information conveyance | Yes |
 
-### Typography
+### Typography — 11 rules
 
 | ID | Severity | Rule | Auto-Fix |
 |----|----------|------|:--------:|
@@ -245,7 +133,22 @@ ax-mcp setup
 | TYP-010 | SHOULD | Use system text styles when possible | |
 | TYP-011 | MUST | macOS body text minimum 13pt | Yes |
 
-### Information Architecture
+### Keyboard & Focus — 10 rules
+
+| ID | Severity | Rule | Auto-Fix |
+|----|----------|------|:--------:|
+| KF-001 | MUST | Interactive controls keyboard reachable | Yes |
+| KF-002 | MUST | Visible focus indicator (3:1 contrast) | Yes |
+| KF-003 | SHOULD | DOM order matches visual order | |
+| KF-004 | MUST | Focus not lost during navigation | |
+| KF-005 | MUST | Focus directed to new content | |
+| KF-006 | MUST | Skip-to-content link present | Yes |
+| KF-007 | MUST | Links with target="_blank" must warn users | Yes |
+| KF-008 | MUST | Non-interactive elements must not receive focus | Yes |
+| KF-010 | SHOULD | Use :focus-visible instead of :focus | |
+| KF-011 | MUST | Hidden elements must not be keyboard focusable | Yes |
+
+### Information Architecture — 14 rules
 
 | ID | Severity | Rule | Auto-Fix |
 |----|----------|------|:--------:|
@@ -257,57 +160,85 @@ ax-mcp setup
 | IA-006 | MUST | No single-orientation restriction | Yes |
 | IA-007 | SHOULD | Info visible, not tooltip-only | |
 | IA-008 | MUST | PDF tags logically nested | |
+| IA-009 | SHOULD | Page title must be unique and descriptive | |
+| IA-010 | SHOULD | Interactive element state programmatically conveyed | |
+| IA-011 | MUST | Non-interactive elements must not expose interactive semantics | Yes |
+| IA-012 | MUST | Page must have landmark regions (main, nav) | |
+| IA-013 | MUST | Page language (lang attribute) must be defined | Yes |
+| IA-014 | MUST | Elements must not have duplicate IDs | |
 
-### Keyboard & Focus
-
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
-| KF-001 | MUST | Interactive controls keyboard reachable | Yes |
-| KF-002 | MUST | Visible focus indicator (3:1 contrast) | Yes |
-| KF-003 | SHOULD | DOM order matches visual order | |
-| KF-004 | MUST | Focus not lost during navigation | |
-| KF-005 | MUST | Focus directed to new content | |
-| KF-006 | MUST | Skip-to-content link present | Yes |
-
-### Touch Targets
-
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
-| TT-001 | MUST | Minimum 24x24px touch target | |
-| TT-002 | SHOULD | Recommended 44x44px touch target | |
-
-### Headings
+### Headings — 4 rules
 
 | ID | Severity | Rule | Auto-Fix |
 |----|----------|------|:--------:|
 | HD-001 | MUST | Sequential heading order | Yes |
 | HD-002 | SHOULD | Content below headings | |
 | HD-003 | SHOULD | Modal headings start at h2 | Yes |
+| HD-004 | SHOULD | Section titles must use semantic heading elements | |
 
-### Forms & Modals
+### Forms & Modals — 4 rules
 
 | ID | Severity | Rule | Auto-Fix |
 |----|----------|------|:--------:|
-| FM-001 | MUST | Required fields identifiable | Yes |
+| FM-001 | MUST | Required fields identifiable (aria-required) | Yes |
 | FM-002 | MUST | Focus moves into modal on open | |
 | FM-003 | MUST | Focus returns to trigger on close | |
 | FM-004 | MUST | No focus trapping (browser toolbar accessible) | |
 
-### Images & ARIA
+### Images & ARIA — 6 rules
 
 | ID | Severity | Rule | Auto-Fix |
 |----|----------|------|:--------:|
 | IM-001 | MUST | Functional images need programmatic labels | Yes |
 | IM-002 | MUST | Unique label values for repeated visuals | |
 | IM-003 | MUST | Alt text for informative images | Yes |
+| IM-004 | MUST | Decorative images must be hidden from AT | Yes |
+| IM-005 | SHOULD | Alt text and aria-label must not be in ALL CAPS | Yes |
+| IM-006 | MUST | Interactive elements must not be hidden with aria-hidden | Yes |
 
-### Responsiveness
+### Touch Targets — 2 rules
+
+| ID | Severity | Rule | Auto-Fix |
+|----|----------|------|:--------:|
+| TT-001 | MUST | Minimum 24x24px touch target | |
+| TT-002 | SHOULD | Recommended 44x44px touch target | |
+
+### Responsiveness — 4 rules
 
 | ID | Severity | Rule | Auto-Fix |
 |----|----------|------|:--------:|
 | RS-001 | MUST | No layout break at 200% text zoom | |
 | RS-002 | MUST | No 2D scrolling on overflow | |
 | RS-003 | MUST | Content responsive at 400% zoom | |
+| RS-004 | MUST | Animations must respect prefers-reduced-motion | |
+
+---
+
+## AX Team QA Checkpoint Mapping
+
+Each checkpoint from the AX team's 19-point QA checklist is covered by one or more rules. The HTML report shows pass/fail status per checkpoint.
+
+| ID | Checkpoint | Rules |
+|----|-----------|-------|
+| QA-1 | Focus outline visibility & contrast | KF-002 |
+| QA-2 | Text color contrast (4.5:1 / 3:1) | CC-001, CC-002 |
+| QA-3 | Non-text UI element contrast (3:1) | CC-003 |
+| QA-4 | No color-alone info conveyance | CC-004 |
+| QA-5 | Responsiveness at 200% zoom | RS-001, RS-002 |
+| QA-6 | Keyboard navigation & focus order | KF-001, KF-002, KF-003, KF-004 |
+| QA-7 | Focus directed to new content | KF-005 |
+| QA-8 | Page titles unique & descriptive | IA-009 |
+| QA-9 | Touch targets sufficient size | TT-001, TT-002 |
+| T-1 | Programmatic labels & unique labels | IM-001, IM-002, IM-003 |
+| T-2 | Font-size minimum 10px | TYP-002 |
+| T-3 | No all-caps large text blocks | TYP-007 |
+| T-4 | Responsive at 400% zoom | RS-003 |
+| T-5 | Interactive element state visible | IA-010 |
+| T-6 | Heading order sequential | HD-001, HD-002 |
+| T-7 | Modal headings start at h2 | HD-003 |
+| T-8 | Modal focus management | FM-002, FM-003, FM-004 |
+| T-9 | New window warning for users | KF-007 |
+| T-10 | Required fields identifiable | FM-001 |
 
 ---
 
@@ -321,67 +252,92 @@ Scores are calculated per-file, per-category, and overall using weighted deducti
 | **SHOULD** | -4 per violation | Strong recommendation |
 | **MAY** | -1 per violation | Optional improvement |
 
+- **File Score** = max(0, 100 - sum of deductions)
+- **Category Score** = proportional average across affected vs clean files
+- **Overall Score** = average of all file scores
+- **Score >= 80**: Passing (CLI exit code 0)
+- **Score < 80**: Failing (CLI exit code 1, suitable for CI/CD gates)
+
+---
+
+## Architecture
+
 ```
-File Score     = max(0, 100 - sum(deductions))
-Category Score = max(0, 100 - sum(deductions_in_category))
-Overall Score  = average(all_file_scores)
+Your Project          Analyzers              Scoring              Report
+HTML/JSX/CSS   -->   HTML/JSX (Babel)   -->   MUST=-10    -->   HTML (auto-opens)
+                     CSS (PostCSS)            SHOULD=-4         JSON
+                     Component (AST)          MAY=-1            Text
+                                                  |
+                                          Fixers (18 rules)
+                                          Preview + Apply
 ```
 
-### Example Output
+### Project Structure
 
 ```
-AX Audit Report
-===============
-Overall Score: 73/100
-Files Analyzed: 24
-Total Violations: 31
-
-Category Breakdown:
-  Color Contrast            85/100  (3 violations)
-  Typography                92/100  (2 violations)
-  Images Aria               45/100  (6 violations)
-  Keyboard Focus            70/100  (3 violations)
-  Touch Targets             95/100  (1 violation)
-
-Top Issues (by severity):
-  [MUST] IM-001: 4x — Images missing alt text
-  [MUST] CC-001: 2x — Text below 4.5:1 contrast
-  [MUST] KF-002: 1x — Focus indicator removed
-
-Lowest-Scoring Files:
-  src/components/Header.tsx    52/100  (5 violations)
-  src/pages/Login.tsx          61/100  (4 violations)
+ax-mcp/
+├── src/
+│   ├── cli.ts                   CLI (audit, fix, rules, setup, serve)
+│   ├── index.ts                 MCP server entry (stdio transport)
+│   ├── server.ts                Tool/resource/prompt registration
+│   ├── rules/categories/        59 rules in 9 category files
+│   ├── analyzers/
+│   │   ├── html-jsx-analyzer.ts Babel AST + regex (HTML/JSX/TSX)
+│   │   ├── css-analyzer.ts      PostCSS AST (CSS/SCSS)
+│   │   └── component-analyzer.ts Cross-cutting JSX checks
+│   ├── fixers/registry.ts       18 auto-fix functions
+│   ├── scoring/index.ts         Weighted scoring algorithm
+│   └── report/html-reporter.ts  Visual HTML report generator
+├── dist/                        Compiled JavaScript
+├── test-fixtures/               Sample files with known violations
+└── package.json
 ```
+
+### File Discovery
+
+Scans: `**/*.{html,htm,jsx,tsx,css,scss,less}`
+
+Auto-excludes: `node_modules/`, `dist/`, `build/`, `target/`, `out/`, `output/`, `.next/`, `.nuxt/`, `.svelte-kit/`, `.git/`, `coverage/`, `*.min.css`, `*.min.js`, `vendor/`, `third-party/`, `public/static/`, `__generated__/`, `.cache/`, `storybook-static/`
 
 ---
 
 ## CLI Usage
 
 ```bash
-# Full project audit
-node dist/cli.js audit .
-node dist/cli.js audit ./src --severity MUST --format json
+# Full project audit (text output)
+ax-mcp audit .
+
+# HTML report (auto-opens in browser)
+ax-mcp audit . --format html
+
+# Filter by severity or category
+ax-mcp audit . --severity MUST --category typography
+
+# JSON output
+ax-mcp audit . --format json
 
 # Single file audit
-node dist/cli.js audit-file ./src/components/Header.tsx
+ax-mcp audit-file ./src/components/Header.tsx
 
-# Preview auto-fixes (dry run — no changes written)
-node dist/cli.js fix .
+# Preview auto-fixes (dry run)
+ax-mcp fix .
 
 # Apply fixes
-node dist/cli.js fix . --apply
+ax-mcp fix . --apply
 
 # Fix specific rules only
-node dist/cli.js fix . --apply --rules CC-004,KF-002
+ax-mcp fix . --apply --rules CC-004,KF-002
 
-# List rules
-node dist/cli.js rules
-node dist/cli.js rules --category typography
-node dist/cli.js rules --severity MUST
+# List all rules
+ax-mcp rules
+ax-mcp rules --category keyboard-focus
+ax-mcp rules --severity MUST
 
-# Sync latest rules from aa.apple.com
-node dist/cli.js sync-rules
-node dist/cli.js sync-rules --token $APPLE_AUTH_TOKEN
+# Setup Claude Code integration
+ax-mcp setup
+
+# Start MCP server (used by Claude Code internally)
+ax-mcp serve
 ```
 
 ### Exit Codes
@@ -399,70 +355,18 @@ node dist/cli.js sync-rules --token $APPLE_AUTH_TOKEN
 
 | Tool | Description |
 |------|-------------|
-| `ax_audit` | Full project audit with scores and violation details |
+| `ax_audit` | Full project audit — generates HTML report, opens in browser, returns scores and top violations |
 | `ax_audit_file` | Single file audit with per-category breakdown |
-| `ax_fix` | Auto-fix violations (dry-run by default) |
-| `ax_rules` | List and filter all 44 rules |
+| `ax_fix` | Auto-fix violations (dry-run by default, set dryRun=false to apply) |
+| `ax_rules` | List and filter all 59 rules |
 | `ax_sync_rules` | Fetch latest rules from aa.apple.com |
 
-### MCP Resources (Pre-Hook)
-
-The rules database is exposed as MCP resources so Claude can load them into context before auditing:
+### MCP Resources
 
 | URI | Description |
 |-----|-------------|
-| `ax://rules/all` | Complete 44-rule database |
+| `ax://rules/all` | Complete 59-rule database |
 | `ax://rules/category/{name}` | Rules filtered by category |
-
-### MCP Prompt
-
-| Prompt | Description |
-|--------|-------------|
-| `ax-audit-context` | Loads full rules + scoring + audit workflow into context |
-
----
-
-## Project Structure
-
-```
-ax-mcp/
-├── src/
-│   ├── index.ts                 # MCP server entry point (stdio)
-│   ├── server.ts                # Tool/resource/prompt registration
-│   ├── cli.ts                   # CLI entry point (commander)
-│   ├── tools/
-│   │   ├── ax-audit.ts          # Full project audit
-│   │   ├── ax-audit-file.ts     # Single file audit
-│   │   ├── ax-fix.ts            # Auto-fix engine
-│   │   ├── ax-rules.ts          # Rules listing
-│   │   ├── ax-sync-rules.ts     # Live rule sync
-│   │   └── helpers.ts           # Response helpers
-│   ├── rules/
-│   │   ├── types.ts             # Rule, Violation, Severity types
-│   │   ├── index.ts             # Rules registry
-│   │   └── categories/          # 9 rule category files (44 rules)
-│   ├── analyzers/
-│   │   ├── html-jsx-analyzer.ts # JSX/TSX/HTML analysis
-│   │   ├── css-analyzer.ts      # CSS/SCSS analysis
-│   │   ├── component-analyzer.ts# Cross-cutting component checks
-│   │   └── registry.ts          # File type → analyzer mapping
-│   ├── fixers/
-│   │   ├── registry.ts          # 18 auto-fix functions
-│   │   └── types.ts             # EditOperation, FilePatch types
-│   ├── scoring/
-│   │   ├── index.ts             # Weighted scoring algorithm
-│   │   └── types.ts             # Score types
-│   └── utils/
-│       ├── color.ts             # WCAG contrast calculator
-│       ├── file-discovery.ts    # fast-glob file finder
-│       ├── ast-helpers.ts       # Custom AST walker
-│       └── logger.ts            # stderr logger
-├── dist/                        # Compiled JavaScript
-├── test-fixtures/               # Sample files with known violations
-├── package.json
-├── tsconfig.json
-└── .mcp.json                    # MCP server registration
-```
 
 ---
 
@@ -475,7 +379,11 @@ ax-mcp/
 
 # KF-001: Add keyboard handler
 - <div onClick={() => alert('clicked')}>Click me</div>
-+ <div tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); } }} onClick={() => alert('clicked')}>Click me</div>
++ <div tabIndex={0} onKeyDown={(e) => { ... }} onClick={() => alert('clicked')}>Click me</div>
+
+# KF-007: Add new tab warning
+- <a href="https://example.com" target="_blank">Link</a>
++ <a href="https://example.com" aria-label="[TODO: link text] (opens in new tab)" target="_blank">Link</a>
 
 # HD-001: Fix heading level skip
 - <h3>Skipped h2</h3>
@@ -484,10 +392,6 @@ ax-mcp/
 # KF-002: Restore focus indicator
 - button:focus { outline: none; }
 + button:focus { outline: 2px solid currentColor; outline-offset: 2px; }
-
-# TYP-005: Fix text justification
-- text-align: justify;
-+ text-align: left;
 
 # TYP-002: Fix minimum font size
 - font-size: 8px;
@@ -504,23 +408,25 @@ ax-mcp/
 | WCAG 2.1 | https://www.w3.org/TR/WCAG21/ |
 | WCAG 2.2 | https://www.w3.org/TR/WCAG22/ |
 | Apple HIG Accessibility | https://developer.apple.com/design/human-interface-guidelines/accessibility |
-| Color Contrast (ColorLab) | https://ux.apple.com/resources/tools/ColorLab/ |
 
 ---
 
 ## Roadmap
 
-- [x] **v1**: React/Next.js (JSX/TSX) + CSS/SCSS analysis
-- [x] 44 rules across 9 categories
+- [x] 59 rules across 9 categories
 - [x] 18 auto-fixable rules
 - [x] CLI + MCP server
-- [x] WCAG contrast ratio calculator
-- [x] Live rule sync from aa.apple.com
-- [ ] **v2**: Vue, Angular, SwiftUI support
-- [ ] Vite bundled build for zero-dep distribution
-- [ ] Cross-file color analysis (CSS vars → HTML usage)
-- [ ] CI/CD integration (GitHub Actions, pre-commit hooks)
-- [ ] HTML report generation with visual score dashboard
+- [x] HTML report with auto-open in browser
+- [x] AX team checkpoint coverage section
+- [x] `ax-mcp setup` for zero-config Claude Code integration
+- [x] `ax-mcp serve` for MCP server mode
+- [x] Parallel file scanning (batch 100, parallel analyzers)
+- [x] Build/target directory exclusions
+- [ ] CSS variable resolution for dark mode contrast
+- [ ] SVG icon/border contrast detection
+- [ ] Vue & Angular template support
+- [ ] SwiftUI accessibility checks
+- [ ] CI/CD GitHub Action integration
 
 ---
 
@@ -528,8 +434,8 @@ ax-mcp/
 
 | Component | Technology |
 |-----------|-----------|
-| Runtime | Node.js 22+ |
-| Language | TypeScript 5.9 |
+| Runtime | Node.js 18+ |
+| Language | TypeScript 5+ |
 | MCP SDK | @modelcontextprotocol/sdk 1.29 |
 | JSX Parser | @babel/parser |
 | CSS Parser | PostCSS |
@@ -547,7 +453,7 @@ ax-mcp/
 3. Add your rule to the appropriate category file in `src/rules/categories/`
 4. Add detection logic to the relevant analyzer
 5. Optionally add an auto-fixer in `src/fixers/registry.ts`
-6. Run `npm run build` and test with `node dist/cli.js audit-file your-test.tsx`
+6. Run `npm run build` and test with `ax-mcp audit-file your-test.tsx`
 7. Submit a pull request
 
 ---
