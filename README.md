@@ -422,8 +422,8 @@ ax-mcp serve
 - [x] `ax-mcp serve` for MCP server mode
 - [x] Parallel file scanning (batch 100, parallel analyzers)
 - [x] Build/target directory exclusions
-- [ ] CSS variable resolution for dark mode contrast
-- [ ] SVG icon/border contrast detection
+- [x] CSS variable resolution for dark mode contrast
+- [x] SVG icon/border contrast detection (CC-003)
 - [ ] Vue & Angular template support
 - [ ] SwiftUI accessibility checks
 - [ ] CI/CD GitHub Action integration

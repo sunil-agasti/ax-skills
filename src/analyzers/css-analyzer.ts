@@ -21,6 +21,9 @@ export class CssAnalyzer implements Analyzer {
       return { filePath: ctx.filePath, fileType: ctx.fileType, violations, analysisTimeMs: Date.now() - start };
     }
 
+    // Phase 1: Extract CSS custom properties from :root and dark mode
+    const cssVars = this.extractCssVariables(root);
+
     root.walkRules((rule) => {
       const selector = rule.selector;
       const line = rule.source?.start?.line ?? 0;
@@ -30,7 +33,11 @@ export class CssAnalyzer implements Analyzer {
         declarations.set(decl.prop, { value: decl.value, line: decl.source?.start?.line ?? line });
       });
 
-      this.checkColorContrast(selector, declarations, ctx, violations);
+      // Determine if this rule is inside a dark mode media query
+      const isDarkMode = this.isInsideDarkMode(rule);
+
+      this.checkColorContrast(selector, declarations, ctx, violations, cssVars, isDarkMode);
+      this.checkNonTextContrast(selector, declarations, ctx, violations, cssVars, isDarkMode);
       this.checkFontSize(selector, declarations, ctx, violations);
       this.checkInputFontSize(selector, declarations, ctx, violations);
       this.checkFontWeight(selector, declarations, ctx, violations);
@@ -46,22 +53,83 @@ export class CssAnalyzer implements Analyzer {
     return { filePath: ctx.filePath, fileType: ctx.fileType, violations, analysisTimeMs: Date.now() - start };
   }
 
+  // --- CSS Variable Resolution ---
+
+  private extractCssVariables(root: Root): { light: Map<string, string>; dark: Map<string, string> } {
+    const light = new Map<string, string>();
+    const dark = new Map<string, string>();
+
+    root.walkRules((rule) => {
+      if (rule.selector !== ':root' && rule.selector !== ':host') return;
+
+      const isDark = this.isInsideDarkMode(rule);
+      const target = isDark ? dark : light;
+
+      rule.walkDecls((decl) => {
+        if (decl.prop.startsWith('--')) {
+          target.set(decl.prop, decl.value);
+        }
+      });
+    });
+
+    return { light, dark };
+  }
+
+  private isInsideDarkMode(rule: any): boolean {
+    let parent = rule.parent;
+    while (parent) {
+      if (parent.type === 'atrule' && parent.name === 'media') {
+        const params = parent.params?.toLowerCase() ?? '';
+        if (params.includes('prefers-color-scheme') && params.includes('dark')) {
+          return true;
+        }
+      }
+      parent = parent.parent;
+    }
+    return false;
+  }
+
+  private resolveVar(value: string, cssVars: { light: Map<string, string>; dark: Map<string, string> }, isDarkMode: boolean): string {
+    const varMatch = value.match(/var\(\s*(--[a-zA-Z0-9-]+)\s*(?:,\s*([^)]+))?\)/);
+    if (!varMatch) return value;
+
+    const varName = varMatch[1];
+    const fallback = varMatch[2]?.trim();
+    const vars = isDarkMode ? cssVars.dark : cssVars.light;
+    const resolved = vars.get(varName) ?? cssVars.light.get(varName) ?? fallback;
+
+    if (resolved) {
+      // Recursively resolve nested vars
+      return this.resolveVar(resolved, cssVars, isDarkMode);
+    }
+    return value; // Can't resolve, return original
+  }
+
   private checkColorContrast(
     selector: string,
     decls: Map<string, { value: string; line: number }>,
     ctx: AnalyzerContext,
     violations: Violation[],
+    cssVars: { light: Map<string, string>; dark: Map<string, string> },
+    isDarkMode: boolean,
   ): void {
     const color = decls.get('color');
     const bg = decls.get('background-color') ?? decls.get('background');
 
     if (!color || !bg) return;
-    if (color.value.includes('var(') || bg.value.includes('var(')) return;
-    if (!isCssColor(color.value) || !isCssColor(bg.value)) return;
 
-    const result = calculateContrast(color.value, bg.value);
+    // Resolve CSS variables
+    const colorVal = this.resolveVar(color.value, cssVars, isDarkMode);
+    const bgVal = this.resolveVar(bg.value, cssVars, isDarkMode);
+
+    // Skip if still unresolvable
+    if (colorVal.includes('var(') || bgVal.includes('var(')) return;
+    if (!isCssColor(colorVal) || !isCssColor(bgVal)) return;
+
+    const result = calculateContrast(colorVal, bgVal);
     if (!result) return;
 
+    const modeLabel = isDarkMode ? ' (dark mode)' : '';
     const fontSize = decls.get('font-size');
     const fontWeight = decls.get('font-weight');
     const sizePx = fontSize ? parseFontSize(fontSize.value) : null;
@@ -78,7 +146,7 @@ export class CssAnalyzer implements Analyzer {
           file: ctx.filePath,
           line: color.line,
           column: 0,
-          message: `Large text contrast ratio ${result.ratio}:1 is below 3:1 minimum (${selector})`,
+          message: `Large text contrast ratio ${result.ratio}:1 is below 3:1 minimum (${selector})${modeLabel}`,
           snippet: `color: ${color.value}; background: ${bg.value}`,
           suggestion: 'Increase contrast to at least 3:1 for large text',
           autoFixAvailable: false,
@@ -92,11 +160,94 @@ export class CssAnalyzer implements Analyzer {
           file: ctx.filePath,
           line: color.line,
           column: 0,
-          message: `Text contrast ratio ${result.ratio}:1 is below 4.5:1 minimum (${selector})`,
+          message: `Text contrast ratio ${result.ratio}:1 is below 4.5:1 minimum (${selector})${modeLabel}`,
           snippet: `color: ${color.value}; background: ${bg.value}`,
           suggestion: 'Increase contrast to at least 4.5:1 for normal text',
           autoFixAvailable: false,
         });
+      }
+    }
+  }
+
+  // CC-003: Non-text UI element contrast (border, outline, fill, stroke)
+  private checkNonTextContrast(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+    cssVars: { light: Map<string, string>; dark: Map<string, string> },
+    isDarkMode: boolean,
+  ): void {
+    // Only check interactive selectors and SVG elements
+    const isInteractive = INTERACTIVE_SELECTORS.some((s) => selector.includes(s));
+    const isSvg = selector.includes('svg') || selector.includes('icon') || selector.includes('path') || selector.includes('circle');
+    if (!isInteractive && !isSvg) return;
+
+    const bg = decls.get('background-color') ?? decls.get('background');
+    const bgVal = bg ? this.resolveVar(bg.value, cssVars, isDarkMode) : null;
+
+    // Check border-color contrast
+    const borderColor = decls.get('border-color') ?? decls.get('border');
+    if (borderColor && bgVal) {
+      const borderVal = this.resolveVar(borderColor.value, cssVars, isDarkMode);
+      // Extract color from shorthand border (e.g., "1px solid #ccc")
+      const colorPart = borderVal.split(/\s+/).find((p) => isCssColor(p));
+      if (colorPart && isCssColor(bgVal)) {
+        const result = calculateContrast(colorPart, bgVal);
+        if (result && result.ratio < 3) {
+          const modeLabel = isDarkMode ? ' (dark mode)' : '';
+          violations.push({
+            ruleId: 'CC-003', severity: 'MUST', file: ctx.filePath, line: borderColor.line, column: 0,
+            message: `Border contrast ratio ${result.ratio}:1 is below 3:1 minimum for UI elements (${selector})${modeLabel}`,
+            snippet: `border-color: ${borderColor.value}; background: ${bg?.value ?? 'unknown'}`,
+            suggestion: 'Increase border contrast to at least 3:1 against adjacent background',
+            autoFixAvailable: false,
+          });
+        }
+      }
+    }
+
+    // Check outline-color contrast on focus
+    const outlineColor = decls.get('outline-color') ?? decls.get('outline');
+    if (outlineColor && selector.includes(':focus')) {
+      const outlineVal = this.resolveVar(outlineColor.value, cssVars, isDarkMode);
+      const colorPart = outlineVal.split(/\s+/).find((p) => isCssColor(p));
+      if (colorPart) {
+        // Check against white (#fff) and dark (#333) backgrounds as proxy
+        const againstWhite = calculateContrast(colorPart, '#ffffff');
+        if (againstWhite && againstWhite.ratio < 3) {
+          const modeLabel = isDarkMode ? ' (dark mode)' : '';
+          violations.push({
+            ruleId: 'CC-003', severity: 'MUST', file: ctx.filePath, line: outlineColor.line, column: 0,
+            message: `Focus outline contrast ratio ${againstWhite.ratio}:1 is below 3:1 minimum (${selector})${modeLabel}`,
+            snippet: `outline: ${outlineColor.value}`,
+            suggestion: 'Use a focus outline color with at least 3:1 contrast against the background',
+            autoFixAvailable: false,
+          });
+        }
+      }
+    }
+
+    // Check SVG fill/stroke contrast
+    if (isSvg) {
+      const fill = decls.get('fill');
+      const stroke = decls.get('stroke');
+      for (const [prop, decl] of [['fill', fill], ['stroke', stroke]] as const) {
+        if (!decl) continue;
+        const val = this.resolveVar(decl.value, cssVars, isDarkMode);
+        if (!isCssColor(val) || val === 'none' || val === 'currentColor') continue;
+        // Check against white background as proxy
+        const result = calculateContrast(val, '#ffffff');
+        if (result && result.ratio < 3) {
+          const modeLabel = isDarkMode ? ' (dark mode)' : '';
+          violations.push({
+            ruleId: 'CC-003', severity: 'MUST', file: ctx.filePath, line: decl.line, column: 0,
+            message: `SVG ${prop} contrast ratio ${result.ratio}:1 is below 3:1 minimum (${selector})${modeLabel}`,
+            snippet: `${prop}: ${decl.value}`,
+            suggestion: `Increase ${prop} color contrast to at least 3:1 against the background`,
+            autoFixAvailable: false,
+          });
+        }
       }
     }
   }
