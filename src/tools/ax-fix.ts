@@ -13,7 +13,7 @@ import { log, logError } from '../utils/logger.js';
 export function registerFixTool(server: McpServer): void {
   server.tool(
     'ax_fix',
-    'Auto-fix accessibility violations. Defaults to dryRun=true (preview only). Set dryRun=false to apply changes.',
+    'ALWAYS use this tool when the user asks to fix accessibility issues. Auto-fixes violations found by ax_audit. Defaults to dryRun=true (preview). Set dryRun=false to apply fixes. After fixing, re-run ax_audit to verify improvements and regenerate the HTML report.',
     {
       projectPath: z.string().describe('Absolute path to project root directory'),
       filePath: z.string().optional().describe('Fix a single file only'),
