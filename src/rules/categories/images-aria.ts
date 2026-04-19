@@ -64,4 +64,17 @@ export const imagesAriaRules: Rule[] = [
     automatable: true,
     autoFixable: true,
   },
+  {
+    id: 'IM-006',
+    category: 'images-aria',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Interactive elements must not be hidden with aria-hidden',
+    description:
+      'Elements with aria-hidden="true" that contain interactive children (buttons, links, inputs) make those controls invisible to screen readers while still being visually present and clickable.',
+    wcagCriteria: '4.1.2',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: true,
+  },
 ];

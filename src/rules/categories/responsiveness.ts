@@ -39,4 +39,17 @@ export const responsivenessRules: Rule[] = [
     automatable: false,
     autoFixable: false,
   },
+  {
+    id: 'RS-004',
+    category: 'responsiveness',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Animations must respect prefers-reduced-motion',
+    description:
+      'CSS animations and transitions must be reduced or removed when the user has enabled Reduce Motion. Use @media (prefers-reduced-motion: reduce) to disable or simplify animations.',
+    wcagCriteria: '2.3.3',
+    applicableTo: ['css', 'scss', 'less'],
+    automatable: true,
+    autoFixable: false,
+  },
 ];

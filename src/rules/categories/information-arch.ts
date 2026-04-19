@@ -132,4 +132,43 @@ export const informationArchRules: Rule[] = [
     automatable: true,
     autoFixable: true,
   },
+  {
+    id: 'IA-012',
+    category: 'information-architecture',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Page must have landmark regions',
+    description:
+      'Pages must use landmark elements: <main> for primary content, <nav> for navigation, <header> for page header. Screen reader users rely on landmarks to navigate.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'IA-013',
+    category: 'information-architecture',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Page language must be defined',
+    description:
+      'The lang attribute must be set on the <html> element with a valid language code (e.g., lang="en"). Screen readers use this to determine pronunciation.',
+    wcagCriteria: '3.1.1',
+    applicableTo: ['html'],
+    automatable: true,
+    autoFixable: true,
+  },
+  {
+    id: 'IA-014',
+    category: 'information-architecture',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Elements must not have duplicate IDs',
+    description:
+      'ID attribute values must be unique within a page. Duplicate IDs break label associations, ARIA references, and fragment navigation.',
+    wcagCriteria: '4.1.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
 ];
