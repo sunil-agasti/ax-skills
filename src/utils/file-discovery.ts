@@ -6,13 +6,22 @@ const DEFAULT_EXCLUDE = [
   '**/node_modules/**',
   '**/dist/**',
   '**/build/**',
+  '**/target/**',
+  '**/out/**',
+  '**/output/**',
   '**/.next/**',
+  '**/.nuxt/**',
+  '**/.svelte-kit/**',
   '**/.git/**',
   '**/coverage/**',
   '**/*.min.css',
   '**/*.min.js',
   '**/vendor/**',
   '**/third-party/**',
+  '**/public/static/**',
+  '**/__generated__/**',
+  '**/.cache/**',
+  '**/storybook-static/**',
 ];
 
 const MAX_FILE_SIZE = 500 * 1024; // 500KB
