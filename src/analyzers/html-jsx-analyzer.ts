@@ -43,6 +43,9 @@ export class HtmlJsxAnalyzer implements Analyzer {
     this.checkPageTitleHtml(ctx, violations);
     this.checkTargetBlankHtml(lines, ctx, violations);
     this.checkAriaRequiredHtml(lines, ctx, violations);
+    this.checkLangAttributeHtml(ctx, violations);
+    this.checkLandmarksHtml(ctx, violations);
+    this.checkDuplicateIdsHtml(lines, ctx, violations);
 
     return violations;
   }
@@ -298,6 +301,75 @@ export class HtmlJsxAnalyzer implements Analyzer {
           message: 'Custom control has required but missing aria-required="true"',
           suggestion: 'Add aria-required="true" for assistive technology support',
           autoFixAvailable: true,
+        });
+      }
+    }
+  }
+
+  private checkLangAttributeHtml(ctx: AnalyzerContext, violations: Violation[]): void {
+    if (!ctx.filePath.endsWith('.html') && !ctx.filePath.endsWith('.htm')) return;
+    const hasHtmlTag = /<html\b/i.test(ctx.fileContent);
+    if (!hasHtmlTag) return;
+
+    const hasLang = /<html\s[^>]*lang\s*=\s*["'][^"']+["']/i.test(ctx.fileContent);
+    if (!hasLang) {
+      violations.push({
+        ruleId: 'IA-013', severity: 'MUST', file: ctx.filePath, line: 1, column: 0,
+        message: '<html> element missing lang attribute',
+        suggestion: 'Add lang="en" (or appropriate language code) to the <html> tag',
+        autoFixAvailable: true,
+      });
+    }
+  }
+
+  private checkLandmarksHtml(ctx: AnalyzerContext, violations: Violation[]): void {
+    const content = ctx.fileContent;
+    const isPage = ctx.filePath.endsWith('.html') || ctx.filePath.endsWith('.htm');
+    if (!isPage) return;
+
+    if (!/<main\b/i.test(content) && !/role\s*=\s*["']main["']/i.test(content)) {
+      violations.push({
+        ruleId: 'IA-012', severity: 'MUST', file: ctx.filePath, line: 1, column: 0,
+        message: 'Page missing <main> landmark region',
+        suggestion: 'Wrap primary content in <main> or add role="main"',
+        autoFixAvailable: false,
+      });
+    }
+
+    if (!/<nav\b/i.test(content) && !/role\s*=\s*["']navigation["']/i.test(content)) {
+      if (/<a\s/i.test(content)) {
+        violations.push({
+          ruleId: 'IA-012', severity: 'MUST', file: ctx.filePath, line: 1, column: 0,
+          message: 'Page has links but missing <nav> landmark region',
+          suggestion: 'Wrap navigation links in <nav aria-label="...">',
+          autoFixAvailable: false,
+        });
+      }
+    }
+  }
+
+  private checkDuplicateIdsHtml(lines: string[], ctx: AnalyzerContext, violations: Violation[]): void {
+    const idMap = new Map<string, { count: number; lines: number[] }>();
+    const idPattern = /\bid\s*=\s*["']([^"']+)["']/gi;
+
+    for (let i = 0; i < lines.length; i++) {
+      let match;
+      while ((match = idPattern.exec(lines[i])) !== null) {
+        const id = match[1];
+        const entry = idMap.get(id) ?? { count: 0, lines: [] };
+        entry.count++;
+        entry.lines.push(i + 1);
+        idMap.set(id, entry);
+      }
+    }
+
+    for (const [id, entry] of idMap) {
+      if (entry.count > 1) {
+        violations.push({
+          ruleId: 'IA-014', severity: 'MUST', file: ctx.filePath, line: entry.lines[0], column: 0,
+          message: `Duplicate id="${id}" found ${entry.count} times (lines: ${entry.lines.join(', ')})`,
+          suggestion: 'Make each id unique within the page',
+          autoFixAvailable: false,
         });
       }
     }

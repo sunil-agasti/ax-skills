@@ -199,6 +199,21 @@ export class ComponentAnalyzer implements Analyzer {
           }
         }
 
+        // IM-006: aria-hidden="true" on interactive elements
+        if (ariaHidden === 'true') {
+          const interactiveNames = ['a', 'button', 'input', 'select', 'textarea', 'Link'];
+          const interactiveRoles = ['button', 'link', 'checkbox', 'radio', 'textbox', 'combobox'];
+          const isInteractive = interactiveNames.includes(name) || (role && interactiveRoles.includes(role));
+          if (isInteractive) {
+            violations.push({
+              ruleId: 'IM-006', severity: 'MUST', file: ctx.filePath, line, column: col,
+              message: `Interactive <${name}> has aria-hidden="true" — invisible to screen readers but still clickable`,
+              suggestion: 'Remove aria-hidden="true" or use display:none/visibility:hidden to fully hide the element',
+              autoFixAvailable: true,
+            });
+          }
+        }
+
         // Check for inline style issues on JSX
         const styleAttr = (node.attributes ?? []).find(
           (a: any) => a.name?.name === 'style',

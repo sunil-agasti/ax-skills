@@ -40,6 +40,7 @@ export class CssAnalyzer implements Analyzer {
       this.checkFocusOutline(selector, declarations, ctx, violations);
       this.checkFocusVisible(selector, ctx, violations);
       this.checkTouchTargets(selector, declarations, ctx, violations);
+      this.checkReducedMotion(selector, declarations, ctx, violations);
     });
 
     return { filePath: ctx.filePath, fileType: ctx.fileType, violations, analysisTimeMs: Date.now() - start };
@@ -341,6 +342,37 @@ export class CssAnalyzer implements Analyzer {
           autoFixAvailable: false,
         });
       }
+    }
+  }
+
+  // RS-004: Animations without prefers-reduced-motion guard
+  private checkReducedMotion(
+    selector: string,
+    decls: Map<string, { value: string; line: number }>,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    const hasAnimation = decls.has('animation') || decls.has('animation-name') || decls.has('transition');
+    if (!hasAnimation) return;
+
+    // Check if this rule is inside a @media (prefers-reduced-motion) block
+    const hasReducedMotionGuard = ctx.fileContent.includes('prefers-reduced-motion');
+    // Check if the selector itself is inside a reduced-motion media query
+    const animDecl = decls.get('animation') ?? decls.get('animation-name') ?? decls.get('transition');
+    if (!animDecl) return;
+
+    // Simple heuristic: if the file has no prefers-reduced-motion at all, flag it
+    if (!hasReducedMotionGuard) {
+      violations.push({
+        ruleId: 'RS-004',
+        severity: 'MUST',
+        file: ctx.filePath,
+        line: animDecl.line,
+        column: 0,
+        message: `Animation/transition on "${selector}" without prefers-reduced-motion guard`,
+        suggestion: 'Add @media (prefers-reduced-motion: reduce) { ... } to disable or simplify this animation',
+        autoFixAvailable: false,
+      });
     }
   }
 }
