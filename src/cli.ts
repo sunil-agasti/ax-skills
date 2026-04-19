@@ -267,4 +267,19 @@ program
     }
   });
 
+// --- ax-mcp serve ---
+program
+  .command('serve')
+  .description('Start the MCP server (for Claude Code integration)')
+  .action(async () => {
+    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
+    const { StdioServerTransport } = await import('@modelcontextprotocol/sdk/server/stdio.js');
+    const { registerAll } = await import('./server.js');
+
+    const server = new McpServer({ name: 'ax-mcp', version: '1.0.0' });
+    registerAll(server);
+    const transport = new StdioServerTransport();
+    await server.connect(transport);
+  });
+
 program.parse(process.argv);
