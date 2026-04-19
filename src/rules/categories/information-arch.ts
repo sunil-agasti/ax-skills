@@ -119,4 +119,17 @@ export const informationArchRules: Rule[] = [
     automatable: true,
     autoFixable: false,
   },
+  {
+    id: 'IA-011',
+    category: 'information-architecture',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Non-interactive elements must not expose interactive semantics',
+    description:
+      'Wrapper elements (div, span, section) must not have role="link", role="button", or tabindex="0" without corresponding click/keyboard handlers. This misleads assistive technology users.',
+    wcagCriteria: '4.1.2',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: true,
+  },
 ];

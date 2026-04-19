@@ -38,6 +38,7 @@ export class CssAnalyzer implements Analyzer {
       this.checkItalicBlocks(selector, declarations, ctx, violations);
       this.checkAllCaps(selector, declarations, ctx, violations);
       this.checkFocusOutline(selector, declarations, ctx, violations);
+      this.checkFocusVisible(selector, ctx, violations);
       this.checkTouchTargets(selector, declarations, ctx, violations);
     });
 
@@ -315,6 +316,31 @@ export class CssAnalyzer implements Analyzer {
 
     for (const prop of ['width', 'height', 'min-width', 'min-height']) {
       checkDimension(prop, 24, 'TT-001', 'MUST');
+    }
+  }
+
+  // KF-010: :focus used without :focus-visible
+  private checkFocusVisible(
+    selector: string,
+    ctx: AnalyzerContext,
+    violations: Violation[],
+  ): void {
+    if (/:focus\b/.test(selector) && !/:focus-visible/.test(selector) && !/:focus-within/.test(selector)) {
+      // Check if there's a :focus-visible rule elsewhere in the file
+      const focusVisibleSelector = selector.replace(/:focus\b/, ':focus-visible');
+      if (!ctx.fileContent.includes(focusVisibleSelector)) {
+        const lineNum = ctx.fileContent.slice(0, ctx.fileContent.indexOf(selector)).split('\n').length;
+        violations.push({
+          ruleId: 'KF-010',
+          severity: 'SHOULD',
+          file: ctx.filePath,
+          line: lineNum,
+          column: 0,
+          message: `"${selector}" uses :focus without :focus-visible — focus rings show on mouse clicks too`,
+          suggestion: 'Use :focus-visible instead of :focus for keyboard-only focus styling',
+          autoFixAvailable: false,
+        });
+      }
     }
   }
 }

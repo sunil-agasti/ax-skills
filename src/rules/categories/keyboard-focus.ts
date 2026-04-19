@@ -89,4 +89,43 @@ export const keyboardFocusRules: Rule[] = [
     automatable: true,
     autoFixable: true,
   },
+  {
+    id: 'KF-008',
+    category: 'keyboard-focus',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Non-interactive elements must not receive focus',
+    description:
+      'Elements like <div>, <section>, <span> with tabindex="0" but no interactive role, onClick, or keyboard handler must not be focusable.',
+    wcagCriteria: '2.4.3',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: true,
+  },
+  {
+    id: 'KF-010',
+    category: 'keyboard-focus',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1'],
+    title: 'Use :focus-visible instead of :focus for focus styling',
+    description:
+      'Interactive elements should use :focus-visible for focus styling to show focus rings only for keyboard users, not mouse clicks.',
+    wcagCriteria: '2.4.7',
+    applicableTo: ['css', 'scss', 'less'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'KF-011',
+    category: 'keyboard-focus',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Hidden elements must not be keyboard focusable',
+    description:
+      'Elements with display:none, visibility:hidden, or aria-hidden="true" must not be keyboard focusable. Remove tabindex or use tabindex="-1".',
+    wcagCriteria: '2.4.3',
+    applicableTo: ['html', 'jsx', 'tsx', 'css', 'scss'],
+    automatable: true,
+    autoFixable: true,
+  },
 ];
