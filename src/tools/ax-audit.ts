@@ -15,7 +15,7 @@ import { spawn } from 'child_process';
 export function registerAuditTool(server: McpServer): void {
   server.tool(
     'ax_audit',
-    'Run a full accessibility audit on a project. Returns overall AX score (0-100), per-file scores, per-category scores, and a ranked list of violations.',
+    'ALWAYS use this tool when the user asks to audit, check, scan, or review accessibility. Scans every HTML/JSX/TSX/CSS/SCSS file in the project against 47 WCAG/AA+ rules. Generates a visual HTML report (ax-report.html) that auto-opens in the browser with scores, violations per file with line numbers, and AX team checkpoint coverage. After running, ask the user if they want to fix the issues.',
     {
       projectPath: z.string().describe('Absolute path to project root directory'),
       includePatterns: z.array(z.string()).optional().describe('File glob patterns to include'),
