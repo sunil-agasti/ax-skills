@@ -39,4 +39,29 @@ export const imagesAriaRules: Rule[] = [
     automatable: true,
     autoFixable: true,
   },
+  {
+    id: 'IM-004',
+    category: 'images-aria',
+    severity: 'MUST',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Decorative images must be hidden from assistive technology',
+    description:
+      'Decorative images (icons, tick marks, separators) must use alt="" and/or aria-hidden="true" or role="presentation" to be hidden from screen readers.',
+    wcagCriteria: '1.1.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: true,
+  },
+  {
+    id: 'IM-005',
+    category: 'images-aria',
+    severity: 'SHOULD',
+    standard: ['AA+-v4.1.1'],
+    title: 'Alt text and aria-label must not be in ALL CAPS',
+    description:
+      'Screen readers may spell out ALL CAPS text letter by letter. Use sentence case or title case instead (e.g., "Passed" not "PASSED").',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: true,
+  },
 ];

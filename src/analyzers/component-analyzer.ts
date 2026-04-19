@@ -109,6 +109,96 @@ export class ComponentAnalyzer implements Analyzer {
           }
         }
 
+        // IA-011: Non-interactive elements with interactive semantics
+        const wrapperElements = ['div', 'span', 'section', 'article', 'li', 'td'];
+        if (wrapperElements.includes(name)) {
+          const hasInteractiveRole = role === 'link' || role === 'button';
+          const hasTabIndex = this.hasAttr(node, 'tabIndex') || this.hasAttr(node, 'tabindex');
+          const hasClickHandler = this.hasAttr(node, 'onClick') || this.hasAttr(node, 'onPress');
+          const hasHref = this.hasAttr(node, 'href');
+          const hasKeyHandler = this.hasAttr(node, 'onKeyDown') || this.hasAttr(node, 'onKeyUp');
+
+          if (hasInteractiveRole && !hasClickHandler && !hasHref && !hasKeyHandler) {
+            violations.push({
+              ruleId: 'IA-011', severity: 'MUST', file: ctx.filePath, line, column: col,
+              message: `<${name} role="${role}"> has interactive role but no click/keyboard handler`,
+              suggestion: `Remove role="${role}" or add onClick/onKeyDown handler, or use a <button>/<a> instead`,
+              autoFixAvailable: true,
+            });
+          }
+        }
+
+        // KF-008: Non-interactive elements with tabindex="0" but no role/handler
+        if (wrapperElements.includes(name)) {
+          const tabIndexVal = this.getAttrStringValue(node, 'tabIndex') ?? this.getAttrStringValue(node, 'tabindex');
+          if (tabIndexVal === '0' && !role && !this.hasAttr(node, 'onClick') && !this.hasAttr(node, 'onKeyDown')) {
+            violations.push({
+              ruleId: 'KF-008', severity: 'MUST', file: ctx.filePath, line, column: col,
+              message: `<${name} tabIndex={0}> is focusable but has no interactive role or handler`,
+              suggestion: 'Remove tabIndex={0} or add a role and keyboard handler',
+              autoFixAvailable: true,
+            });
+          }
+        }
+
+        // KF-011: aria-hidden="true" elements with tabindex making them focusable
+        const ariaHidden = this.getAttrStringValue(node, 'aria-hidden');
+        if (ariaHidden === 'true') {
+          const tabIndexVal = this.getAttrStringValue(node, 'tabIndex') ?? this.getAttrStringValue(node, 'tabindex');
+          if (tabIndexVal && tabIndexVal !== '-1') {
+            violations.push({
+              ruleId: 'KF-011', severity: 'MUST', file: ctx.filePath, line, column: col,
+              message: `<${name} aria-hidden="true"> has tabIndex={${tabIndexVal}} — hidden elements must not be focusable`,
+              suggestion: 'Remove tabIndex or set tabIndex={-1}',
+              autoFixAvailable: true,
+            });
+          }
+        }
+
+        // IM-005: ALL CAPS alt text or aria-label
+        const altText = this.getAttrStringValue(node, 'alt');
+        const ariaLabelText = this.getAttrStringValue(node, 'aria-label');
+        for (const [attrName, text] of [['alt', altText], ['aria-label', ariaLabelText]] as const) {
+          if (text && text.length > 1 && text === text.toUpperCase() && /[A-Z]/.test(text)) {
+            violations.push({
+              ruleId: 'IM-005', severity: 'SHOULD', file: ctx.filePath, line, column: col,
+              message: `${attrName}="${text}" is in ALL CAPS — screen readers may spell it out`,
+              suggestion: `Change to sentence case: ${attrName}="${text.charAt(0) + text.slice(1).toLowerCase()}"`,
+              autoFixAvailable: true,
+            });
+          }
+        }
+
+        // IM-004: Decorative images exposed to AT
+        if (name === 'img' || name === 'Image') {
+          const alt = this.getAttrStringValue(node, 'alt');
+          const hasAriaHidden = this.getAttrStringValue(node, 'aria-hidden') === 'true';
+          const hasPresentation = this.getAttrStringValue(node, 'role') === 'presentation' || this.getAttrStringValue(node, 'role') === 'none';
+          const decorativeAlts = ['', 'icon', 'image', 'logo', 'no data', 'tick', 'check', 'checkmark', 'dot', 'separator', 'divider', 'spacer', 'decoration'];
+          if (alt && decorativeAlts.includes(alt.toLowerCase()) && alt !== '' && !hasAriaHidden && !hasPresentation) {
+            violations.push({
+              ruleId: 'IM-004', severity: 'MUST', file: ctx.filePath, line, column: col,
+              message: `Decorative image has non-empty alt="${alt}" — should be hidden from screen readers`,
+              suggestion: 'Use alt="" with aria-hidden="true" or role="presentation" for decorative images',
+              autoFixAvailable: true,
+            });
+          }
+        }
+
+        // HD-004: Fake headings — divs/spans with heading-like class names
+        if (['div', 'span', 'p'].includes(name) && !role) {
+          const className = this.getAttrStringValue(node, 'className') ?? this.getAttrStringValue(node, 'class') ?? '';
+          const headingClasses = /\b(heading|header|title|section-title|section-header|module-header|page-title|subtitle)\b/i;
+          if (headingClasses.test(className)) {
+            violations.push({
+              ruleId: 'HD-004', severity: 'SHOULD', file: ctx.filePath, line, column: col,
+              message: `<${name} className="${className}"> appears to be a heading but lacks heading semantics`,
+              suggestion: 'Use <h2>-<h6> or add role="heading" aria-level="2"',
+              autoFixAvailable: false,
+            });
+          }
+        }
+
         // Check for inline style issues on JSX
         const styleAttr = (node.attributes ?? []).find(
           (a: any) => a.name?.name === 'style',

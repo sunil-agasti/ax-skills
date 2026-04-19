@@ -37,4 +37,17 @@ export const headingRules: Rule[] = [
     automatable: true,
     autoFixable: true,
   },
+  {
+    id: 'HD-004',
+    category: 'headings',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1', 'AA+-v4.1.1'],
+    title: 'Section titles must use semantic heading elements',
+    description:
+      'Visually styled headings (bold, large text) must use <h1>-<h6> or role="heading" instead of <div>, <span>, or <p> for screen reader navigation.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
 ];
