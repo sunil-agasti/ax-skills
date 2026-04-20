@@ -30,29 +30,33 @@ export function registerFixTool(server: McpServer): void {
           filesToProcess = await discoverFiles(projectPath);
         }
 
-        // Analyze all files to find violations
+        // Analyze all files in parallel to find violations
         const allViolations: Violation[] = [];
         const fileContents = new Map<string, string>();
 
-        for (const fp of filesToProcess) {
-          const content = await readFileContent(fp);
-          if (!content) continue;
-
-          const fileType = getFileType(fp);
-          if (!fileType) continue;
-
-          fileContents.set(fp, content);
-          const analyzers = getAnalyzersForFileType(fileType);
-          const ctx: AnalyzerContext = { filePath: fp, fileContent: content, fileType };
-
-          for (const analyzer of analyzers) {
-            try {
-              const result = await analyzer.analyze(ctx);
-              allViolations.push(...result.violations);
-            } catch (e) {
-              logError(`Analyzer ${analyzer.name} failed on ${fp}`, e);
-            }
-          }
+        const batchSize = 100;
+        for (let i = 0; i < filesToProcess.length; i += batchSize) {
+          const batch = filesToProcess.slice(i, i + batchSize);
+          const results = await Promise.all(
+            batch.map(async (fp) => {
+              const content = await readFileContent(fp);
+              if (!content) return [];
+              const fileType = getFileType(fp);
+              if (!fileType) return [];
+              fileContents.set(fp, content);
+              const analyzers = getAnalyzersForFileType(fileType);
+              const ctx: AnalyzerContext = { filePath: fp, fileContent: content, fileType };
+              const violations: Violation[] = [];
+              for (const analyzer of analyzers) {
+                try {
+                  const result = await analyzer.analyze(ctx);
+                  violations.push(...result.violations);
+                } catch { /* skip */ }
+              }
+              return violations;
+            }),
+          );
+          for (const v of results) allViolations.push(...v);
         }
 
         // Filter to fixable violations
@@ -116,7 +120,17 @@ export function registerFixTool(server: McpServer): void {
           log(`Applied ${fixedCount} fixes across ${patches.length} files`);
         }
 
-        // Format summary
+        // When applying (not dry-run), return compact response
+        if (!dryRun) {
+          return ok({
+            fixed: fixedCount,
+            filesModified: patches.length,
+            manualRequired: manualItems.length,
+            summary: `${fixedCount} fixes applied across ${patches.length} files. ${manualItems.length} violations require manual review. Run ax_audit again to see the updated score.`,
+          });
+        }
+
+        // Dry-run: return full diff preview
         const diffPreview = patches
           .map((p) => {
             const shortPath = p.filePath.split('/').slice(-3).join('/');
@@ -130,19 +144,15 @@ export function registerFixTool(server: McpServer): void {
           })
           .join('\n\n');
 
-        const report: FixReport = {
+        return ok({
           totalViolations: allViolations.length,
           autoFixable: fixable.length,
           fixed: fixedCount,
           manualRequired: manualItems.length,
           patches,
           manualItems: manualItems.slice(0, 20),
-          summary: `${dryRun ? 'DRY RUN — ' : ''}${fixedCount} fixes ${dryRun ? 'ready to apply' : 'applied'} across ${patches.length} files. ${manualItems.length} violations require manual review.`,
-        };
-
-        return ok({
-          ...report,
-          diffPreview: dryRun ? diffPreview : undefined,
+          summary: `DRY RUN — ${fixedCount} fixes ready to apply across ${patches.length} files. ${manualItems.length} violations require manual review.`,
+          diffPreview,
         });
       } catch (e) {
         logError('Fix failed', e);
