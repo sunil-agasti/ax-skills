@@ -131,6 +131,15 @@ export function registerFixTool(server: McpServer): void {
           });
           const afterScore = calculateProjectScore(filesToProcess, filesToProcess.length, remainingViolations);
 
+          // Compact diff: group by file, show rule + line + what changed
+          const compactDiff = patches.map((p) => {
+            const shortPath = p.filePath.split('/').slice(-2).join('/');
+            const changes = p.edits.map((e) =>
+              `  L${e.line} [${e.ruleId}] ${e.description}`
+            ).join('\n');
+            return `${shortPath}:\n${changes}`;
+          }).join('\n\n');
+
           return ok({
             fixed: fixedCount,
             filesModified: patches.length,
@@ -138,6 +147,7 @@ export function registerFixTool(server: McpServer): void {
             scoreBefore: beforeScore.overallScore,
             scoreAfter: afterScore.overallScore,
             scoreImprovement: afterScore.overallScore - beforeScore.overallScore,
+            changes: compactDiff,
             summary: `${fixedCount} fixes applied across ${patches.length} files. Score: ${beforeScore.overallScore}/100 → ${afterScore.overallScore}/100 (+${afterScore.overallScore - beforeScore.overallScore}). ${manualItems.length} violations remain for manual review.`,
           });
         }
