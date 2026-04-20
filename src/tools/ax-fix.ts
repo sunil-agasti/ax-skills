@@ -131,11 +131,11 @@ export function registerFixTool(server: McpServer): void {
           });
           const afterScore = calculateProjectScore(filesToProcess, filesToProcess.length, remainingViolations);
 
-          // Compact diff: group by file, show rule + line + what changed
+          // Compact diff: group by file, show before/after for each change
           const compactDiff = patches.map((p) => {
             const shortPath = p.filePath.split('/').slice(-2).join('/');
             const changes = p.edits.map((e) =>
-              `  L${e.line} [${e.ruleId}] ${e.description}`
+              `  L${e.line} [${e.ruleId}] ${e.description}\n    - ${e.originalText.trim()}\n    + ${e.replacementText.trim()}`
             ).join('\n');
             return `${shortPath}:\n${changes}`;
           }).join('\n\n');
