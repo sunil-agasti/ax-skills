@@ -9,6 +9,7 @@ import { FilePatch, FixReport, EditOperation } from '../fixers/types.js';
 import { AnalyzerContext } from '../analyzers/types.js';
 import { writeFile } from 'fs/promises';
 import { log, logError } from '../utils/logger.js';
+import { calculateProjectScore } from '../scoring/index.js';
 
 export function registerFixTool(server: McpServer): void {
   server.tool(
@@ -122,11 +123,23 @@ export function registerFixTool(server: McpServer): void {
 
         // When applying (not dry-run), return compact response
         if (!dryRun) {
+          // Calculate before score
+          const beforeScore = calculateProjectScore(filesToProcess, filesToProcess.length, allViolations);
+
+          // Calculate after score (remove fixed violations)
+          const fixedSet = new Set(fixable.map((v) => `${v.file}:${v.line}:${v.ruleId}`));
+          const afterViolations = allViolations.filter((v) => !fixedSet.has(`${v.file}:${v.line}:${v.ruleId}`));
+          const afterScore = calculateProjectScore(filesToProcess, filesToProcess.length, afterViolations);
+
+          const improvement = afterScore.overallScore - beforeScore.overallScore;
+
           return ok({
             fixed: fixedCount,
             filesModified: patches.length,
             manualRequired: manualItems.length,
-            summary: `${fixedCount} fixes applied across ${patches.length} files. ${manualItems.length} violations remain for manual review.`,
+            scoreBefore: beforeScore.overallScore,
+            scoreAfter: afterScore.overallScore,
+            summary: `${fixedCount} fixes applied across ${patches.length} files.\n\nScore: ${beforeScore.overallScore}/100 → ${afterScore.overallScore}/100 (${improvement >= 0 ? '+' : ''}${improvement})\n\n${manualItems.length} violations remain for manual review.`,
           });
         }
 
