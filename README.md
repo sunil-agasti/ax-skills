@@ -1,28 +1,27 @@
 <div align="center">
 
-# ax-mcp
+# ax
 
 **Full-Stack Accessibility Auditing & Auto-Fix Agent**
 
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![MCP](https://img.shields.io/badge/MCP-1.29-8B5CF6)](https://modelcontextprotocol.io)
 [![Rules](https://img.shields.io/badge/Rules-59-22c55e)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Scan any project for accessibility violations. Get scores. Auto-fix issues.
 
-Works as a **Claude Code MCP server** or a **standalone CLI**.
+Works as a **Claude Code agent** or a **standalone CLI**.
 
-[Quick Start](#quick-start) &#8226; [59 Rules](#59-rules) &#8226; [HTML Report](#html-report) &#8226; [Architecture](#architecture) &#8226; [CLI Usage](#cli-usage) &#8226; [MCP Integration](#mcp-integration)
+[Quick Start](#quick-start) · [59 Rules](#59-rules) · [HTML Report](#html-report) · [Architecture](#architecture) · [CLI Usage](#cli-usage) · [Agent Integration](#claude-code-agent)
 
 </div>
 
 ---
 
-## What is ax-mcp?
+## What is ax?
 
-**ax-mcp** is an accessibility auditing agent that checks your code against three industry standards:
+**ax** is an accessibility auditing agent that checks your code against three industry standards:
 
 | Standard | Coverage |
 |----------|----------|
@@ -44,19 +43,19 @@ git clone https://github.pie.apple.com/s-agasti/ax-mcp.git
 cd ax-mcp && npm install && npm run build && npm install -g .
 
 # Audit any project (generates HTML report + opens in browser)
-ax-mcp audit /path/to/your/project --format html
+ax audit /path/to/your/project --format html
 
 # See all 59 rules
-ax-mcp rules
+ax rules
 
 # Preview auto-fixes (dry run)
-ax-mcp fix /path/to/your/project
+ax fix /path/to/your/project
 
 # Apply fixes
-ax-mcp fix /path/to/your/project --apply
+ax fix /path/to/your/project --apply
 ```
 
-### As a Claude Code MCP Server (Recommended)
+### As a Claude Code Agent (Recommended)
 
 **Step 1:** Clone, build & install
 
@@ -68,28 +67,44 @@ npm run build
 npm install -g .
 ```
 
-**Step 2:** Run setup (auto-configures Claude Code)
+**Step 2:** Run setup (installs the Claude Code agent)
 
 ```bash
-ax-mcp setup
+ax setup
 ```
 
-This automatically adds ax-mcp to both `~/.claude.json` and `~/.claude/settings.local.json` with all tool permissions. Existing settings are preserved.
+This installs the `ax-auditor` agent at `~/.claude/agents/ax-auditor.md`. If you had the old MCP server configured, setup automatically cleans those entries.
 
 **Step 3:** Restart Claude Code
 
 **Step 4:** Open any project and type:
 
 ```
-audit this project for accessibility
+@ax-auditor audit this project for accessibility
 ```
 
-The audit runs automatically, generates `ax-report.html` with full visual results, and opens it in your browser. Claude then asks if you want to fix the issues.
+The agent runs the CLI automatically, generates `ax-report.html` with full visual results, and opens it in your browser. It then asks if you want to fix the issues.
 
 **Other commands you can use:**
 - *"Fix the accessibility issues"* — auto-fixes what it can
 - *"Audit just this file: src/App.tsx"* — single file audit
 - *"What AX rules do you check?"* — lists all 59 rules
+
+---
+
+## Migrating from ax-mcp (v1.x)
+
+If you were using the MCP server version, run:
+
+```bash
+cd ax-mcp && git pull && npm install && npm run build && npm install -g .
+ax setup
+```
+
+`ax setup` will:
+1. Install the new agent at `~/.claude/agents/ax-auditor.md`
+2. Remove the old `ax-mcp` MCP server from `~/.claude.json`
+3. Clean old `mcp__ax-mcp__*` permissions from `settings.local.json`
 
 ---
 
@@ -113,7 +128,7 @@ Every audit automatically generates `ax-report.html` in the project directory an
 ```
 1. DISCOVER FILES
    fast-glob finds all .html/.htm/.jsx/.tsx/.css/.scss/.less files
-   Auto-skips: node_modules/, dist/, build/, target/, out/, .next/, .nuxt/, 
+   Auto-skips: node_modules/, dist/, build/, target/, out/, .next/, .nuxt/,
                .svelte-kit/, .git/, coverage/, vendor/, __generated__/, .cache/
                *.test.*, *.spec.*, __tests__/, __mocks__/, test/, e2e/, cypress/
 
@@ -131,7 +146,7 @@ Every audit automatically generates `ax-report.html` in the project directory an
    ├── Parses CSS/SCSS into AST, walks declarations
    ├── Resolves var() from :root and @media (prefers-color-scheme: dark)
    └── Checks: color contrast (text + non-text), font size, font weight,
-       focus outlines, touch targets, text styling, :focus-visible, 
+       focus outlines, touch targets, text styling, :focus-visible,
        prefers-reduced-motion, SVG fill/stroke contrast
 
    Component Analyzer (Babel AST, JSX/TSX only)
@@ -349,11 +364,10 @@ HTML/JSX/CSS   -->   HTML/JSX (Babel)   -->   MUST=-10    -->   HTML (auto-opens
 ### Project Structure
 
 ```
-ax-mcp/
+ax/
 ├── src/
-│   ├── cli.ts                   CLI (audit, fix, rules, setup, serve)
-│   ├── index.ts                 MCP server entry (stdio transport)
-│   ├── server.ts                Tool/resource/prompt registration
+│   ├── cli.ts                   CLI entry (audit, fix, rules, setup)
+│   ├── agent-template.ts        Claude Code agent definition
 │   ├── rules/categories/        59 rules in 9 category files
 │   ├── analyzers/
 │   │   ├── html-jsx-analyzer.ts Babel AST + regex (HTML/JSX/TSX)
@@ -379,42 +393,39 @@ Auto-excludes: `node_modules/`, `dist/`, `build/`, `target/`, `out/`, `output/`,
 
 ```bash
 # Full project audit (text output)
-ax-mcp audit .
+ax audit .
 
 # HTML report (auto-opens in browser)
-ax-mcp audit . --format html
+ax audit . --format html
 
 # Filter by severity or category
-ax-mcp audit . --severity MUST --category typography
+ax audit . --severity MUST --category typography
 
 # JSON output
-ax-mcp audit . --format json
+ax audit . --format json
 
 # Single file audit
-ax-mcp audit-file ./src/components/Header.tsx
+ax audit-file ./src/components/Header.tsx
 
 # Preview auto-fixes (dry run)
-ax-mcp fix .
+ax fix .
 
 # Apply fixes
-ax-mcp fix . --apply
+ax fix . --apply
 
 # Fix specific rules only
-ax-mcp fix . --apply --rules CC-004,KF-002
+ax fix . --apply --rules CC-004,KF-002
 
 # List all rules
-ax-mcp rules
-ax-mcp rules --category keyboard-focus
-ax-mcp rules --severity MUST
+ax rules
+ax rules --category keyboard-focus
+ax rules --severity MUST
 
-# Setup Claude Code integration
-ax-mcp setup
+# Install Claude Code agent
+ax setup
 
 # Update to latest version (pulls, rebuilds, reinstalls)
-ax-mcp update
-
-# Start MCP server (used by Claude Code internally)
-ax-mcp serve
+ax update
 ```
 
 ### Exit Codes
@@ -426,24 +437,17 @@ ax-mcp serve
 
 ---
 
-## MCP Integration
+## Claude Code Agent
 
-### 5 MCP Tools
+The `ax-auditor` agent is installed at `~/.claude/agents/ax-auditor.md` via `ax setup`. It:
 
-| Tool | Description |
-|------|-------------|
-| `ax_audit` | Full project audit — generates HTML report, opens in browser, returns scores and top violations |
-| `ax_audit_file` | Single file audit with per-category breakdown |
-| `ax_fix` | Auto-fix violations (dry-run by default, set dryRun=false to apply) |
-| `ax_rules` | List and filter all 59 rules |
-| `ax_sync_rules` | Fetch latest rules from aa.apple.com |
+- Runs `ax audit` and `ax fix` via Bash
+- Interprets results and explains violations in plain language
+- Shows the HTML report in the browser
+- Guides auto-fix decisions (preview before apply)
+- Re-audits after fixes to show score improvements
 
-### MCP Resources
-
-| URI | Description |
-|-----|-------------|
-| `ax://rules/all` | Complete 59-rule database |
-| `ax://rules/category/{name}` | Rules filtered by category |
+Invoke it with `@ax-auditor` from any Claude Code session.
 
 ---
 
@@ -492,11 +496,10 @@ ax-mcp serve
 
 - [x] 59 rules across 9 categories
 - [x] 18 auto-fixable rules
-- [x] CLI + MCP server
+- [x] CLI + Claude Code agent
 - [x] HTML report with auto-open in browser
 - [x] AX team checkpoint coverage section
-- [x] `ax-mcp setup` for zero-config Claude Code integration
-- [x] `ax-mcp serve` for MCP server mode
+- [x] `ax setup` for zero-config Claude Code integration
 - [x] Parallel file scanning (batch 100, parallel analyzers)
 - [x] Build/target directory exclusions
 - [x] CSS variable resolution for dark mode contrast
@@ -513,7 +516,6 @@ ax-mcp serve
 |-----------|-----------|
 | Runtime | Node.js 18+ |
 | Language | TypeScript 5+ |
-| MCP SDK | @modelcontextprotocol/sdk 1.29 |
 | JSX Parser | @babel/parser |
 | CSS Parser | PostCSS |
 | File Discovery | fast-glob |
@@ -530,7 +532,7 @@ ax-mcp serve
 3. Add your rule to the appropriate category file in `src/rules/categories/`
 4. Add detection logic to the relevant analyzer
 5. Optionally add an auto-fixer in `src/fixers/registry.ts`
-6. Run `npm run build` and test with `ax-mcp audit-file your-test.tsx`
+6. Run `npm run build` and test with `ax audit-file your-test.tsx`
 7. Submit a pull request
 
 ---
@@ -543,6 +545,6 @@ MIT
 
 <div align="center">
 
-Built with the [Model Context Protocol](https://modelcontextprotocol.io) for [Claude Code](https://claude.ai/code)
+Built for [Claude Code](https://claude.ai/code)
 
 </div>
