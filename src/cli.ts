@@ -15,11 +15,11 @@ import { exec } from 'child_process';
 const program = new Command();
 
 program
-  .name('ax-mcp')
+  .name('ax')
   .description('Accessibility auditing & fixing CLI')
-  .version('1.0.0');
+  .version('2.0.0');
 
-// --- ax-mcp audit <path> ---
+// --- ax audit <path> ---
 program
   .command('audit [path]')
   .description('Run accessibility audit on a project')
@@ -95,7 +95,7 @@ program
     process.exit(score.overallScore >= 80 ? 0 : 1);
   });
 
-// --- ax-mcp audit-file <file> ---
+// --- ax audit-file <file> ---
 program
   .command('audit-file <file>')
   .description('Audit a single file')
@@ -135,7 +135,7 @@ program
     }
   });
 
-// --- ax-mcp fix <path> ---
+// --- ax fix <path> ---
 program
   .command('fix [path]')
   .description('Auto-fix accessibility violations')
@@ -212,7 +212,7 @@ program
     }
   });
 
-// --- ax-mcp rules ---
+// --- ax rules ---
 program
   .command('rules')
   .description('List all accessibility rules')
@@ -231,7 +231,7 @@ program
     }
   });
 
-// --- ax-mcp sync-rules ---
+// --- ax sync-rules ---
 program
   .command('sync-rules')
   .description('Sync latest rules from aa.apple.com')
@@ -260,14 +260,14 @@ program
       const html = await res.text();
       console.log(`Fetched ${html.length} bytes. Parsing rules...`);
       // Parsing logic reuses the same from ax-sync-rules tool
-      console.log('Rules synced successfully. Use "ax-mcp rules" to list.');
+      console.log('Rules synced successfully. Use "ax rules" to list.');
     } catch (e) {
       console.error(`Sync failed: ${e instanceof Error ? e.message : e}`);
       process.exit(1);
     }
   });
 
-// --- ax-mcp update ---
+// --- ax update ---
 program
   .command('update')
   .description('Pull latest changes, rebuild, and reinstall globally')
@@ -276,7 +276,7 @@ program
     const { dirname } = await import('path');
     const { fileURLToPath } = await import('url');
 
-    // Find the ax-mcp source directory (where this script lives)
+    // Find the ax source directory (where this script lives)
     const scriptDir = dirname(process.argv[1]);
     // Go up from dist/ or bin/ to project root
     const projectDir = scriptDir.includes('dist')
@@ -286,14 +286,14 @@ program
         : resolve(scriptDir, '..');
 
     if (!projectDir) {
-      console.error('Cannot determine ax-mcp source directory.');
+      console.log(`Cannot determine ax source directory.`);
       console.error('Please run manually:');
-      console.error('  cd /path/to/ax-mcp && git pull && npm install && npm run build && npm install -g .');
+      console.error('  cd /path/to/ax && git pull && npm install && npm run build && npm install -g .');
       process.exit(1);
     }
 
     try {
-      console.log(`Updating ax-mcp from ${projectDir}...\n`);
+      console.log(`Updating ax from ${projectDir}...\n`);
 
       console.log('1. Pulling latest changes...');
       execSync('git pull', { cwd: projectDir, stdio: 'inherit' });
@@ -308,7 +308,7 @@ program
       execSync('npm install -g .', { cwd: projectDir, stdio: 'inherit' });
 
       console.log(`
-  ax-mcp updated successfully!
+  ax updated successfully!
 
   Next steps:
     1. Restart Claude Code
@@ -322,103 +322,73 @@ program
     }
   });
 
-// --- ax-mcp setup ---
+// --- ax setup ---
 program
   .command('setup')
-  .description('Auto-configure Claude Code to use ax-mcp')
+  .description('Install the ax-auditor agent for Claude Code')
   .action(async () => {
     const { readFile, writeFile: writeF, mkdir, access } = await import('fs/promises');
     const { homedir } = await import('os');
+    const { getAgentMarkdown } = await import('./agent-template.js');
 
-    const binPath = process.argv[1];
     const home = homedir();
-    const configured: string[] = [];
+    const agentsDir = join(home, '.claude', 'agents');
+    const agentPath = join(agentsDir, 'ax-auditor.md');
 
-    const axMcpPermissions = [
-      'mcp__ax-mcp__ax_audit',
-      'mcp__ax-mcp__ax_audit_file',
-      'mcp__ax-mcp__ax_fix',
-      'mcp__ax-mcp__ax_rules',
-      'mcp__ax-mcp__ax_sync_rules',
-    ];
+    // 1. Create agents directory and write agent file
+    await mkdir(agentsDir, { recursive: true });
+    await writeF(agentPath, getAgentMarkdown(), 'utf-8');
 
-    const axMcpServerStdio = {
-      type: 'stdio',
-      command: 'node',
-      args: [binPath, 'serve'],
-    };
-
-    const axMcpServerSimple = {
-      command: 'node',
-      args: [binPath, 'serve'],
-    };
-
-    // --- Config 1: ~/.claude.json (Apple Claude Code) ---
+    // 2. Clean old MCP config from ~/.claude.json
     const claudeJsonPath = join(home, '.claude.json');
     try {
       await access(claudeJsonPath);
       const raw = await readFile(claudeJsonPath, 'utf-8');
       const config = JSON.parse(raw);
-      if (!config.mcpServers) config.mcpServers = {};
-      config.mcpServers['ax-mcp'] = axMcpServerStdio;
-      await writeF(claudeJsonPath, JSON.stringify(config, null, 2), 'utf-8');
-      configured.push(claudeJsonPath);
-    } catch { /* file doesn't exist, skip */ }
-
-    // --- Config 2: ~/.claude/settings.local.json (standard Claude Code) ---
-    const claudeDir = join(home, '.claude');
-    const settingsPath = join(claudeDir, 'settings.local.json');
-    let settings: any = {};
-    try {
-      const existing = await readFile(settingsPath, 'utf-8');
-      settings = JSON.parse(existing);
-    } catch {
-      await mkdir(claudeDir, { recursive: true });
-    }
-
-    if (!settings.permissions) settings.permissions = {};
-    if (!settings.permissions.allow) settings.permissions.allow = [];
-    for (const perm of axMcpPermissions) {
-      if (!settings.permissions.allow.includes(perm)) {
-        settings.permissions.allow.push(perm);
+      if (config.mcpServers?.['ax-mcp']) {
+        delete config.mcpServers['ax-mcp'];
+        await writeF(claudeJsonPath, JSON.stringify(config, null, 2), 'utf-8');
+        console.log('  Removed old ax-mcp MCP server from ~/.claude.json');
       }
-    }
-    if (!settings.mcpServers) settings.mcpServers = {};
-    settings.mcpServers['ax-mcp'] = axMcpServerSimple;
-    await writeF(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
-    configured.push(settingsPath);
+    } catch { /* file doesn't exist or parse error, skip */ }
+
+    // 3. Clean old MCP config from settings.local.json
+    const settingsPath = join(home, '.claude', 'settings.local.json');
+    try {
+      await access(settingsPath);
+      const raw = await readFile(settingsPath, 'utf-8');
+      const settings = JSON.parse(raw);
+      let changed = false;
+
+      if (settings.mcpServers?.['ax-mcp']) {
+        delete settings.mcpServers['ax-mcp'];
+        changed = true;
+      }
+      if (settings.permissions?.allow) {
+        const before = settings.permissions.allow.length;
+        settings.permissions.allow = settings.permissions.allow.filter(
+          (p: string) => !p.startsWith('mcp__ax-mcp__')
+        );
+        if (settings.permissions.allow.length < before) changed = true;
+      }
+      if (changed) {
+        await writeF(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
+        console.log('  Cleaned old ax-mcp entries from settings.local.json');
+      }
+    } catch { /* skip */ }
 
     console.log(`
-  ax-mcp setup complete!
+  ax setup complete!
 
-  Configured:
-${configured.map((p) => `    - ${p}`).join('\n')}
+  Agent installed:
+    ${agentPath}
 
-  MCP Server:  node ${binPath} serve
-  Permissions: All 5 ax-mcp tools auto-allowed
+  Usage in Claude Code:
+    @ax-auditor audit this project for accessibility
 
-  Next steps:
-    1. Restart Claude Code
-    2. Open any project
-    3. Type: audit this project for accessibility
-
-  The HTML report will auto-open in your browser.
+  The agent will call the ax CLI automatically.
+  Make sure 'ax' is on your PATH (npm install -g .).
 `);
-  });
-
-// --- ax-mcp serve ---
-program
-  .command('serve')
-  .description('Start the MCP server (for Claude Code integration)')
-  .action(async () => {
-    const { McpServer } = await import('@modelcontextprotocol/sdk/server/mcp.js');
-    const { StdioServerTransport } = await import('@modelcontextprotocol/sdk/server/stdio.js');
-    const { registerAll } = await import('./server.js');
-
-    const server = new McpServer({ name: 'ax-mcp', version: '1.0.0' });
-    registerAll(server);
-    const transport = new StdioServerTransport();
-    await server.connect(transport);
   });
 
 program.parse(process.argv);

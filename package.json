@@ -1,12 +1,10 @@
 {
-  "name": "ax-mcp",
-  "version": "1.0.0",
-  "description": "Accessibility auditing & fixing MCP server for Claude Code",
+  "name": "ax",
+  "version": "2.0.0",
+  "description": "Accessibility auditing & auto-fixing CLI with Claude Code agent integration",
   "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
   "bin": {
-    "ax-mcp": "./dist/cli.js"
+    "ax": "./dist/cli.js"
   },
   "files": [
     "dist/",
@@ -15,8 +13,6 @@
   ],
   "scripts": {
     "build": "tsc",
-    "start": "node dist/index.js",
-    "dev": "npx tsx src/index.ts",
     "cli": "node dist/cli.js",
     "prepublishOnly": "npm run build"
   },
@@ -24,10 +20,10 @@
     "accessibility",
     "a11y",
     "wcag",
-    "mcp",
     "audit",
     "auto-fix",
     "claude-code",
+    "agent",
     "jsx",
     "css",
     "aria"
@@ -44,11 +40,9 @@
   "dependencies": {
     "@babel/parser": "^7.29.0",
     "@babel/traverse": "^7.29.0",
-    "@modelcontextprotocol/sdk": "^1.29.0",
     "commander": "^13.0.0",
     "fast-glob": "^3.3.0",
-    "postcss": "^8.5.0",
-    "zod": "^3.23.0"
+    "postcss": "^8.5.0"
   },
   "devDependencies": {
     "@types/babel__traverse": "^7.20.0",

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ax-mcp — Project Document</title>
+<title>ax — Project Document</title>
 <style>
   @page { size: A4; margin: 20mm; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -67,9 +67,9 @@
 
 <!-- COVER PAGE -->
 <div class="cover">
-  <h1>ax-mcp</h1>
+  <h1>ax</h1>
   <div class="subtitle">Full-Stack Accessibility Auditing &amp; Auto-Fix Agent</div>
-  <p style="color:#6b7280; font-size:16px;">An MCP-powered tool that scans web projects against Apple AA+ Standard v4.1.1,<br>WCAG 2.1/2.2, and Apple HIG — then auto-fixes what it can.</p>
+  <p style="color:#6b7280; font-size:16px;">A CLI + Claude Code agent that scans web projects against Apple AA+ Standard v4.1.1,<br>WCAG 2.1/2.2, and Apple HIG — then auto-fixes what it can.</p>
 
   <div class="stats">
     <div class="stat"><div class="num">59</div><div class="label">Rules</div></div>
@@ -79,7 +79,7 @@
   </div>
 
   <div class="meta">
-    <p>Version 1.0.0 &middot; April 2026</p>
+    <p>Version 2.0.0 &middot; April 2026</p>
     <p>Author: Sunil Kumar Agasti</p>
     <p>Apple Confidential</p>
   </div>
@@ -92,15 +92,15 @@
   <strong>Problem:</strong> Accessibility (AX) auditing is manual, slow, and inconsistent. QA teams follow a 19-point checklist by hand, and developers lack real-time feedback on violations during development.
 </div>
 
-<p><strong>ax-mcp</strong> automates accessibility auditing by scanning every HTML, JSX, TSX, CSS, and SCSS file in a project against 59 rules derived from three industry standards. It generates a visual HTML report with scores, file-by-file violations, and AX team checkpoint coverage — then offers to auto-fix issues with a single command.</p>
+<p><strong>ax</strong> automates accessibility auditing by scanning every HTML, JSX, TSX, CSS, and SCSS file in a project against 59 rules derived from three industry standards. It generates a visual HTML report with scores, file-by-file violations, and AX team checkpoint coverage — then offers to auto-fix issues with a single command.</p>
 
 <h3>Key Capabilities</h3>
 <ul>
   <li><strong>59 rules</strong> across 9 categories covering color contrast, typography, keyboard navigation, focus management, touch targets, headings, forms, images/ARIA, and responsiveness</li>
   <li><strong>18 auto-fixable rules</strong> that can be applied with one command</li>
   <li><strong>Visual HTML report</strong> auto-opens in browser with scores, checkpoint coverage, and per-file details</li>
-  <li><strong>Two modes:</strong> Standalone CLI for CI/CD integration, and MCP server for natural language interaction via Claude Code</li>
-  <li><strong>Zero-config setup:</strong> <code>ax-mcp setup</code> configures everything automatically</li>
+  <li><strong>Two modes:</strong> Standalone CLI for CI/CD integration, and Claude Code agent for natural language interaction</li>
+  <li><strong>Zero-config setup:</strong> <code>ax setup</code> installs the Claude Code agent automatically</li>
 </ul>
 
 <!-- ARCHITECTURE -->
@@ -139,23 +139,22 @@
 <div class="two-col">
   <div class="card">
     <h4>CLI Mode</h4>
-    <pre>ax-mcp audit /path/to/project
-ax-mcp audit --format html
-ax-mcp fix /path/to/project --apply</pre>
+    <pre>ax audit /path/to/project
+ax audit --format html
+ax fix /path/to/project --apply</pre>
     <p>Run from any terminal. Exit code 1 if score &lt; 80 (CI/CD integration).</p>
   </div>
   <div class="card">
-    <h4>MCP Mode (Claude Code)</h4>
-    <pre>audit this project for accessibility</pre>
+    <h4>Agent Mode (Claude Code)</h4>
+    <pre>@ax-auditor audit this project for accessibility</pre>
     <p>Natural language. Auto-generates HTML report, opens in browser, asks to fix.</p>
   </div>
 </div>
 
 <h3>Project Structure</h3>
 <pre>src/
-├── cli.ts                  CLI entry (audit, fix, rules, setup, serve)
-├── index.ts                MCP server entry (stdio transport)
-├── server.ts               Tool/resource/prompt registration
+├── cli.ts                  CLI entry (audit, fix, rules, setup)
+├── agent-template.ts       Claude Code agent definition
 ├── rules/categories/       59 rules in 9 category files
 ├── analyzers/
 │   ├── html-jsx-analyzer   Scans HTML/JSX/TSX (Babel AST + regex)
@@ -371,7 +370,7 @@ ax-mcp fix /path/to/project --apply</pre>
 
 <!-- AX TEAM CHECKPOINT MAPPING -->
 <h2 class="section-break">AX Team QA Checkpoint Mapping</h2>
-<p>Each checkpoint from the AX team's 19-point QA checklist is mapped to one or more ax-mcp rules. The HTML report shows pass/fail status per checkpoint.</p>
+<p>Each checkpoint from the AX team's 19-point QA checklist is mapped to one or more ax rules. The HTML report shows pass/fail status per checkpoint.</p>
 
 <table>
   <tr><th>ID</th><th>Checkpoint</th><th>Rules</th></tr>
@@ -408,28 +407,27 @@ npm install
 npm run build
 npm install -g .</pre>
 
-<h4>Step 2: Setup (auto-configures Claude Code)</h4>
-<pre>ax-mcp setup</pre>
-<p>This automatically adds ax-mcp to your Claude Code configuration with all permissions. Existing settings are preserved.</p>
+<h4>Step 2: Setup (installs the Claude Code agent)</h4>
+<pre>ax setup</pre>
+<p>This installs the <code>ax-auditor</code> agent at <code>~/.claude/agents/ax-auditor.md</code>. If you had the old MCP config, it's cleaned up automatically.</p>
 
 <h4>Step 3: Use</h4>
 <pre># In Claude Code (any project):
-audit this project for accessibility
+@ax-auditor audit this project for accessibility
 
 # Or via CLI:
-ax-mcp audit /path/to/project --format html
-ax-mcp fix /path/to/project --apply</pre>
+ax audit /path/to/project --format html
+ax fix /path/to/project --apply</pre>
 
 <h3>CLI Commands</h3>
 <table>
   <tr><th>Command</th><th>Description</th></tr>
-  <tr><td><code>ax-mcp audit [path]</code></td><td>Full project audit. Options: --format html/json/text, --severity, --category</td></tr>
-  <tr><td><code>ax-mcp audit-file &lt;file&gt;</code></td><td>Single file audit with per-category breakdown</td></tr>
-  <tr><td><code>ax-mcp fix [path]</code></td><td>Preview auto-fixes (add --apply to write changes)</td></tr>
-  <tr><td><code>ax-mcp rules</code></td><td>List all 59 rules with severity and auto-fix status</td></tr>
-  <tr><td><code>ax-mcp setup</code></td><td>Auto-configure Claude Code MCP integration</td></tr>
-  <tr><td><code>ax-mcp update</code></td><td>Pull latest changes from git, rebuild, and reinstall globally</td></tr>
-  <tr><td><code>ax-mcp serve</code></td><td>Start MCP server (used by Claude Code internally)</td></tr>
+  <tr><td><code>ax audit [path]</code></td><td>Full project audit. Options: --format html/json/text, --severity, --category</td></tr>
+  <tr><td><code>ax audit-file &lt;file&gt;</code></td><td>Single file audit with per-category breakdown</td></tr>
+  <tr><td><code>ax fix [path]</code></td><td>Preview auto-fixes (add --apply to write changes)</td></tr>
+  <tr><td><code>ax rules</code></td><td>List all 59 rules with severity and auto-fix status</td></tr>
+  <tr><td><code>ax setup</code></td><td>Install Claude Code agent</td></tr>
+  <tr><td><code>ax update</code></td><td>Pull latest changes from git, rebuild, and reinstall globally</td></tr>
 </table>
 
 <!-- HTML REPORT -->
@@ -450,12 +448,10 @@ ax-mcp fix /path/to/project --apply</pre>
   <tr><th>Component</th><th>Technology</th><th>Purpose</th></tr>
   <tr><td>Runtime</td><td>Node.js 18+</td><td>Server-side JavaScript execution</td></tr>
   <tr><td>Language</td><td>TypeScript 5+</td><td>Type-safe development with strict mode</td></tr>
-  <tr><td>MCP SDK</td><td>@modelcontextprotocol/sdk 1.29</td><td>Claude Code MCP server protocol</td></tr>
   <tr><td>JSX/TSX Parser</td><td>@babel/parser</td><td>Parse React components into AST</td></tr>
   <tr><td>CSS Parser</td><td>PostCSS</td><td>Parse CSS/SCSS into AST for analysis</td></tr>
   <tr><td>File Discovery</td><td>fast-glob</td><td>Find files by pattern, batch of 100</td></tr>
-  <tr><td>CLI Framework</td><td>Commander</td><td>CLI commands (audit, fix, rules, setup, serve)</td></tr>
-  <tr><td>Schema Validation</td><td>Zod</td><td>MCP tool parameter validation</td></tr>
+  <tr><td>CLI Framework</td><td>Commander</td><td>CLI commands (audit, fix, rules, setup)</td></tr>
   <tr><td>Color Math</td><td>Built-in WCAG calculator</td><td>Luminance + contrast ratio computation</td></tr>
   <tr><td>AST Walking</td><td>Custom walker (zero deps)</td><td>Traverse Babel AST without @babel/traverse</td></tr>
   <tr><td>Report</td><td>Self-contained HTML</td><td>Inline CSS, no external dependencies</td></tr>
@@ -465,7 +461,7 @@ ax-mcp fix /path/to/project --apply</pre>
 <h2 class="section-break">Roadmap</h2>
 <table>
   <tr><th>Phase</th><th>Feature</th><th>Status</th></tr>
-  <tr><td>v1.0</td><td>59 rules, 3 analyzers, HTML report, CLI + MCP</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v1.0</td><td>59 rules, 3 analyzers, HTML report, CLI</td><td><span class="badge badge-fix">DONE</span></td></tr>
   <tr><td>v1.0</td><td>CSS variable resolution for dark mode contrast</td><td><span class="badge badge-fix">DONE</span></td></tr>
   <tr><td>v1.0</td><td>SVG icon/border contrast detection (CC-003)</td><td><span class="badge badge-fix">DONE</span></td></tr>
   <tr><td>v1.1</td><td>Vue &amp; Angular template support</td><td>Planned</td></tr>
@@ -476,7 +472,7 @@ ax-mcp fix /path/to/project --apply</pre>
 
 <!-- FOOTER -->
 <div style="text-align:center; color:#9ca3af; font-size:12px; margin-top:60px; padding-top:16px; border-top:1px solid #e5e7eb;">
-  ax-mcp v1.0.0 &middot; April 2026 &middot; Apple Confidential
+  ax v2.0.0 &middot; April 2026 &middot; Apple Confidential
 </div>
 
 </div>
