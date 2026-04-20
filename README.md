@@ -115,6 +115,7 @@ Every audit automatically generates `ax-report.html` in the project directory an
    fast-glob finds all .html/.htm/.jsx/.tsx/.css/.scss/.less files
    Auto-skips: node_modules/, dist/, build/, target/, out/, .next/, .nuxt/, 
                .svelte-kit/, .git/, coverage/, vendor/, __generated__/, .cache/
+               *.test.*, *.spec.*, __tests__/, __mocks__/, test/, e2e/, cypress/
 
 2. PARALLEL SCAN (batch of 100 files)
    All files in each batch analyzed simultaneously via Promise.all
@@ -370,7 +371,7 @@ ax-mcp/
 
 Scans: `**/*.{html,htm,jsx,tsx,css,scss,less}`
 
-Auto-excludes: `node_modules/`, `dist/`, `build/`, `target/`, `out/`, `output/`, `.next/`, `.nuxt/`, `.svelte-kit/`, `.git/`, `coverage/`, `*.min.css`, `*.min.js`, `vendor/`, `third-party/`, `public/static/`, `__generated__/`, `.cache/`, `storybook-static/`
+Auto-excludes: `node_modules/`, `dist/`, `build/`, `target/`, `out/`, `output/`, `.next/`, `.nuxt/`, `.svelte-kit/`, `.git/`, `coverage/`, `*.min.css`, `*.min.js`, `vendor/`, `third-party/`, `public/static/`, `__generated__/`, `.cache/`, `storybook-static/`, `*.test.*`, `*.spec.*`, `__tests__/`, `__mocks__/`, `__snapshots__/`, `test/`, `tests/`, `e2e/`, `cypress/`, `playwright/`
 
 ---
 
