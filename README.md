@@ -106,6 +106,79 @@ Every audit automatically generates `ax-report.html` in the project directory an
 
 ---
 
+## How It Works
+
+### Scanning (audit)
+
+```
+1. DISCOVER FILES
+   fast-glob finds all .html/.htm/.jsx/.tsx/.css/.scss/.less files
+   Auto-skips: node_modules/, dist/, build/, target/, out/, .next/, .nuxt/, 
+               .svelte-kit/, .git/, coverage/, vendor/, __generated__/, .cache/
+
+2. PARALLEL SCAN (batch of 100 files)
+   All files in each batch analyzed simultaneously via Promise.all
+   Within each file, all 3 analyzers run in parallel:
+
+   HTML/JSX Analyzer (Babel AST + regex)
+   ├── Parses JSX/TSX into AST, walks each node
+   ├── Regex patterns for plain HTML files
+   └── Checks: alt text, headings, keyboard handlers, links, forms,
+       page titles, target="_blank", landmarks, lang attribute, duplicate IDs
+
+   CSS Analyzer (PostCSS AST)
+   ├── Parses CSS/SCSS into AST, walks declarations
+   ├── Resolves var() from :root and @media (prefers-color-scheme: dark)
+   └── Checks: color contrast (text + non-text), font size, font weight,
+       focus outlines, touch targets, text styling, :focus-visible, 
+       prefers-reduced-motion, SVG fill/stroke contrast
+
+   Component Analyzer (Babel AST, JSX/TSX only)
+   └── Checks: duplicate aria-labels, dialog labels, tabindex misuse,
+       interactive state (aria-selected/aria-checked), fake interactivity
+       (role="link" without handler), decorative images, ALL CAPS labels,
+       aria-hidden on interactive elements, fake headings
+
+3. SCORE
+   Each violation costs points: MUST = -10, SHOULD = -4, MAY = -1
+   Scores calculated per-file, per-category, and overall (0-100)
+
+4. REPORT
+   HTML report generated in project directory → auto-opens in browser
+   Includes: scores, category bars, checkpoint coverage, file-by-file violations
+```
+
+### Auto-Fixing (18 rule types)
+
+```
+1. Same parallel scan as above → finds all violations
+2. Filter to only auto-fixable violations (18 rule types)
+3. For each fixable violation:
+   ├── Look up the fixer function for that rule ID
+   ├── Fixer reads the original line of code
+   └── Generates a replacement line (e.g., adds alt="", removes outline:none)
+4. Sort edits bottom-up per file (so line numbers don't shift)
+5. Write all modified files to disk in one batch
+```
+
+**Auto-fixable:** Alt text placeholders, keyboard handlers, focus outlines, heading levels, font sizes, text styling, aria-required, target="_blank" warnings, removing fake interactivity, hiding decorative images, lang attribute
+
+### Manual Fixes (remaining violations)
+
+These can't be auto-fixed because they require human decisions:
+
+| Category | Why manual? |
+|----------|------------|
+| Touch target sizing | Needs design/layout changes |
+| Color contrast | Needs color palette decisions |
+| Landmark regions | Needs app structure decisions |
+| Focus management in modals | Needs behavior logic |
+| DOM order | Needs layout restructuring |
+| Interactive element state | Needs aria-selected/aria-current logic |
+| Content below headings | Needs content restructuring |
+
+---
+
 ## 59 Rules
 
 ### Color & Contrast — 4 rules
