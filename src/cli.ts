@@ -267,6 +267,61 @@ program
     }
   });
 
+// --- ax-mcp update ---
+program
+  .command('update')
+  .description('Pull latest changes, rebuild, and reinstall globally')
+  .action(async () => {
+    const { execSync } = await import('child_process');
+    const { dirname } = await import('path');
+    const { fileURLToPath } = await import('url');
+
+    // Find the ax-mcp source directory (where this script lives)
+    const scriptDir = dirname(process.argv[1]);
+    // Go up from dist/ or bin/ to project root
+    const projectDir = scriptDir.includes('dist')
+      ? resolve(scriptDir, '..')
+      : scriptDir.includes('.nvm')
+        ? null
+        : resolve(scriptDir, '..');
+
+    if (!projectDir) {
+      console.error('Cannot determine ax-mcp source directory.');
+      console.error('Please run manually:');
+      console.error('  cd /path/to/ax-mcp && git pull && npm install && npm run build && npm install -g .');
+      process.exit(1);
+    }
+
+    try {
+      console.log(`Updating ax-mcp from ${projectDir}...\n`);
+
+      console.log('1. Pulling latest changes...');
+      execSync('git pull', { cwd: projectDir, stdio: 'inherit' });
+
+      console.log('\n2. Installing dependencies...');
+      execSync('npm install', { cwd: projectDir, stdio: 'inherit' });
+
+      console.log('\n3. Building...');
+      execSync('npm run build', { cwd: projectDir, stdio: 'inherit' });
+
+      console.log('\n4. Reinstalling globally...');
+      execSync('npm install -g .', { cwd: projectDir, stdio: 'inherit' });
+
+      console.log(`
+  ax-mcp updated successfully!
+
+  Next steps:
+    1. Restart Claude Code
+    2. New rules and fixes are now active
+`);
+    } catch (e) {
+      console.error(`\nUpdate failed: ${e instanceof Error ? e.message : e}`);
+      console.error('Try running manually:');
+      console.error(`  cd ${projectDir} && git pull && npm install && npm run build && npm install -g .`);
+      process.exit(1);
+    }
+  });
+
 // --- ax-mcp setup ---
 program
   .command('setup')

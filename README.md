@@ -410,6 +410,9 @@ ax-mcp rules --severity MUST
 # Setup Claude Code integration
 ax-mcp setup
 
+# Update to latest version (pulls, rebuilds, reinstalls)
+ax-mcp update
+
 # Start MCP server (used by Claude Code internally)
 ax-mcp serve
 ```
