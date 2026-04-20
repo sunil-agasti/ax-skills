@@ -134,7 +134,7 @@ export function registerAuditTool(server: McpServer): void {
           topIssues: score.topIssues,
           reportPath,
           reportUrl: reportPath ? `file://${reportPath}` : undefined,
-          summary: `Accessibility Audit Complete: ${score.overallScore}/100 (${score.totalViolations} violations, ${score.criticalViolations} critical). HTML report auto-opened in browser at ${reportPath}. Ask the user: "Would you like me to fix the accessibility issues?"`,
+          summary: `Accessibility Audit Complete: ${score.overallScore}/100 (${score.totalViolations} violations, ${score.criticalViolations} critical). HTML report auto-opened in browser at ${reportPath}. Ask the user: "Would you like me to fix the accessibility issues?" If they say yes, run ax_fix with dryRun=false to apply fixes directly.`,
           topViolations: filtered.slice(0, 30).map((v) => ({
             ruleId: v.ruleId,
             severity: v.severity,
