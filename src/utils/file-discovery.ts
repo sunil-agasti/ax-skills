@@ -22,6 +22,19 @@ const DEFAULT_EXCLUDE = [
   '**/__generated__/**',
   '**/.cache/**',
   '**/storybook-static/**',
+  '**/*.test.*',
+  '**/*.spec.*',
+  '**/*.tests.*',
+  '**/*.specs.*',
+  '**/__tests__/**',
+  '**/__test__/**',
+  '**/__mocks__/**',
+  '**/__snapshots__/**',
+  '**/test/**',
+  '**/tests/**',
+  '**/e2e/**',
+  '**/cypress/**',
+  '**/playwright/**',
 ];
 
 const MAX_FILE_SIZE = 500 * 1024; // 500KB
