@@ -1,9 +1,0 @@
-{
-  "mcpServers": {
-    "ax-mcp": {
-      "command": "node",
-      "args": ["/Users/sunilkumaragasti/Documents/ax-mcp/dist/index.js"],
-      "env": {}
-    }
-  }
-}
