@@ -9,6 +9,7 @@ import { FilePatch, FixReport, EditOperation } from '../fixers/types.js';
 import { AnalyzerContext } from '../analyzers/types.js';
 import { writeFile } from 'fs/promises';
 import { log, logError } from '../utils/logger.js';
+import { calculateProjectScore } from '../scoring/index.js';
 
 export function registerFixTool(server: McpServer): void {
   server.tool(
@@ -120,13 +121,24 @@ export function registerFixTool(server: McpServer): void {
           log(`Applied ${fixedCount} fixes across ${patches.length} files`);
         }
 
-        // When applying (not dry-run), return compact response
+        // When applying (not dry-run), return compact response with before/after score
         if (!dryRun) {
+          const beforeScore = calculateProjectScore(filesToProcess, filesToProcess.length, allViolations);
+          const remainingViolations = allViolations.filter((v) => {
+            if (!v.autoFixAvailable || !hasFixerFor(v.ruleId)) return true;
+            if (ruleIds?.length && !ruleIds.includes(v.ruleId)) return true;
+            return !getFixer(v.ruleId);
+          });
+          const afterScore = calculateProjectScore(filesToProcess, filesToProcess.length, remainingViolations);
+
           return ok({
             fixed: fixedCount,
             filesModified: patches.length,
             manualRequired: manualItems.length,
-            summary: `${fixedCount} fixes applied across ${patches.length} files. ${manualItems.length} violations require manual review. Run ax_audit again to see the updated score.`,
+            scoreBefore: beforeScore.overallScore,
+            scoreAfter: afterScore.overallScore,
+            scoreImprovement: afterScore.overallScore - beforeScore.overallScore,
+            summary: `${fixedCount} fixes applied across ${patches.length} files. Score: ${beforeScore.overallScore}/100 → ${afterScore.overallScore}/100 (+${afterScore.overallScore - beforeScore.overallScore}). ${manualItems.length} violations remain for manual review.`,
           });
         }
 
