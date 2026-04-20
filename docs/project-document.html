@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ax-mcp — Project Document</title>
+<style>
+  @page { size: A4; margin: 20mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; color: #1d1d1f; line-height: 1.6; background: #fff; }
+  .page { max-width: 900px; margin: 0 auto; padding: 40px 32px; }
+  .cover { text-align: center; padding: 80px 0 60px; page-break-after: always; }
+  .cover h1 { font-size: 52px; font-weight: 700; color: #4F46E5; margin-bottom: 8px; }
+  .cover .subtitle { font-size: 22px; color: #6b7280; margin-bottom: 32px; }
+  .cover .stats { display: flex; gap: 24px; justify-content: center; margin: 40px 0; flex-wrap: wrap; }
+  .cover .stat { background: #f9fafb; border-radius: 12px; padding: 20px 28px; min-width: 120px; }
+  .cover .stat .num { font-size: 36px; font-weight: 700; color: #4F46E5; }
+  .cover .stat .label { font-size: 13px; color: #6b7280; }
+  .cover .meta { color: #9ca3af; font-size: 14px; margin-top: 40px; }
+  h2 { font-size: 26px; font-weight: 700; color: #111827; margin: 40px 0 16px; padding-bottom: 8px; border-bottom: 2px solid #e5e7eb; }
+  h3 { font-size: 20px; font-weight: 600; color: #374151; margin: 28px 0 12px; }
+  h4 { font-size: 16px; font-weight: 600; color: #4b5563; margin: 20px 0 8px; }
+  p, li { font-size: 15px; color: #374151; margin-bottom: 8px; }
+  ul, ol { padding-left: 24px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 14px; }
+  th { background: #f9fafb; text-align: left; padding: 10px 12px; font-weight: 600; color: #6b7280; border-bottom: 2px solid #e5e7eb; }
+  td { padding: 8px 12px; border-bottom: 1px solid #f3f4f6; color: #374151; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+  .badge-must { background: #FEE2E2; color: #991B1B; }
+  .badge-should { background: #FFF7ED; color: #9A3412; }
+  .badge-may { background: #EFF6FF; color: #1E40AF; }
+  .badge-fix { background: #DCFCE7; color: #166534; }
+  .badge-new { background: #FEF9C3; color: #A16207; }
+  .flow { display: flex; align-items: center; gap: 12px; justify-content: center; margin: 24px 0; flex-wrap: wrap; }
+  .flow-box { background: #fff; border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px 20px; text-align: center; min-width: 140px; }
+  .flow-box.purple { border-color: #7C3AED; background: #F5F3FF; }
+  .flow-box.red { border-color: #EF4444; background: #FEF2F2; }
+  .flow-box.green { border-color: #10B981; background: #ECFDF5; }
+  .flow-box.orange { border-color: #F97316; background: #FFF7ED; }
+  .flow-box.yellow { border-color: #EAB308; background: #FEF9C3; }
+  .flow-box .title { font-weight: 700; font-size: 14px; color: #111827; }
+  .flow-box .desc { font-size: 12px; color: #6b7280; }
+  .flow-arrow { font-size: 20px; color: #9ca3af; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .card { background: #f9fafb; border-radius: 12px; padding: 20px; }
+  .card h4 { margin-top: 0; }
+  .highlight { background: #EEF2FF; border-left: 4px solid #4F46E5; padding: 16px 20px; border-radius: 0 8px 8px 0; margin: 16px 0; }
+  .score-row { display: flex; gap: 20px; justify-content: center; margin: 24px 0; }
+  .score-card { text-align: center; padding: 16px 24px; border-radius: 12px; border: 2px solid; min-width: 130px; }
+  .score-card.red { border-color: #EF4444; }
+  .score-card.orange { border-color: #F97316; }
+  .score-card.blue { border-color: #3B82F6; }
+  .score-card .val { font-size: 32px; font-weight: 700; }
+  .score-card .lbl { font-size: 13px; color: #6b7280; }
+  code { background: #f3f4f6; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: 'SF Mono', monospace; }
+  pre { background: #1e1e1e; color: #d4d4d4; padding: 16px; border-radius: 8px; font-size: 13px; overflow-x: auto; margin: 12px 0; font-family: 'SF Mono', monospace; }
+  .section-break { page-break-before: always; }
+  @media print {
+    .page { padding: 0; }
+    .section-break { page-break-before: always; }
+    body { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- COVER PAGE -->
+<div class="cover">
+  <h1>ax-mcp</h1>
+  <div class="subtitle">Full-Stack Accessibility Auditing &amp; Auto-Fix Agent</div>
+  <p style="color:#6b7280; font-size:16px;">An MCP-powered tool that scans web projects against Apple AA+ Standard v4.1.1,<br>WCAG 2.1/2.2, and Apple HIG — then auto-fixes what it can.</p>
+
+  <div class="stats">
+    <div class="stat"><div class="num">59</div><div class="label">Rules</div></div>
+    <div class="stat"><div class="num">9</div><div class="label">Categories</div></div>
+    <div class="stat"><div class="num">18</div><div class="label">Auto-Fixes</div></div>
+    <div class="stat"><div class="num">3</div><div class="label">Analyzers</div></div>
+  </div>
+
+  <div class="meta">
+    <p>Version 1.0.0 &middot; April 2026</p>
+    <p>Author: Sunil Kumar Agasti</p>
+    <p>Apple Confidential</p>
+  </div>
+</div>
+
+<!-- EXECUTIVE SUMMARY -->
+<h2>Executive Summary</h2>
+
+<div class="highlight">
+  <strong>Problem:</strong> Accessibility (AX) auditing is manual, slow, and inconsistent. QA teams follow a 19-point checklist by hand, and developers lack real-time feedback on violations during development.
+</div>
+
+<p><strong>ax-mcp</strong> automates accessibility auditing by scanning every HTML, JSX, TSX, CSS, and SCSS file in a project against 59 rules derived from three industry standards. It generates a visual HTML report with scores, file-by-file violations, and AX team checkpoint coverage — then offers to auto-fix issues with a single command.</p>
+
+<h3>Key Capabilities</h3>
+<ul>
+  <li><strong>59 rules</strong> across 9 categories covering color contrast, typography, keyboard navigation, focus management, touch targets, headings, forms, images/ARIA, and responsiveness</li>
+  <li><strong>18 auto-fixable rules</strong> that can be applied with one command</li>
+  <li><strong>Visual HTML report</strong> auto-opens in browser with scores, checkpoint coverage, and per-file details</li>
+  <li><strong>Two modes:</strong> Standalone CLI for CI/CD integration, and MCP server for natural language interaction via Claude Code</li>
+  <li><strong>Zero-config setup:</strong> <code>ax-mcp setup</code> configures everything automatically</li>
+</ul>
+
+<!-- ARCHITECTURE -->
+<h2 class="section-break">Architecture</h2>
+
+<h3>Data Flow</h3>
+<div class="flow">
+  <div class="flow-box purple">
+    <div class="title">Your Project</div>
+    <div class="desc">HTML &middot; JSX &middot; TSX &middot; CSS &middot; SCSS</div>
+  </div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-box red">
+    <div class="title">Analyzers</div>
+    <div class="desc">HTML/JSX &middot; CSS &middot; Component</div>
+  </div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-box green">
+    <div class="title">Scoring</div>
+    <div class="desc">MUST: -10 &middot; SHOULD: -4 &middot; MAY: -1</div>
+  </div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-box orange">
+    <div class="title">Report</div>
+    <div class="desc">HTML &middot; JSON &middot; Text</div>
+  </div>
+</div>
+<div style="text-align:center; margin-bottom:24px;">
+  <div class="flow-box yellow" style="display:inline-block;">
+    <div class="title">Fixers (18 auto-fix rules)</div>
+    <div class="desc">Preview changes &middot; Apply with --apply</div>
+  </div>
+</div>
+
+<h3>Two Usage Modes</h3>
+<div class="two-col">
+  <div class="card">
+    <h4>CLI Mode</h4>
+    <pre>ax-mcp audit /path/to/project
+ax-mcp audit --format html
+ax-mcp fix /path/to/project --apply</pre>
+    <p>Run from any terminal. Exit code 1 if score &lt; 80 (CI/CD integration).</p>
+  </div>
+  <div class="card">
+    <h4>MCP Mode (Claude Code)</h4>
+    <pre>audit this project for accessibility</pre>
+    <p>Natural language. Auto-generates HTML report, opens in browser, asks to fix.</p>
+  </div>
+</div>
+
+<h3>Project Structure</h3>
+<pre>src/
+├── cli.ts                  CLI entry (audit, fix, rules, setup, serve)
+├── index.ts                MCP server entry (stdio transport)
+├── server.ts               Tool/resource/prompt registration
+├── rules/categories/       59 rules in 9 category files
+├── analyzers/
+│   ├── html-jsx-analyzer   Scans HTML/JSX/TSX (Babel AST + regex)
+│   ├── css-analyzer        Scans CSS/SCSS (PostCSS AST)
+│   └── component-analyzer  Cross-cutting JSX checks (AST)
+├── fixers/registry.ts      18 auto-fix functions
+├── scoring/index.ts        Per-file, per-category, overall scoring
+└── report/html-reporter.ts Visual HTML report generator</pre>
+
+<!-- HOW IT WORKS -->
+<h2 class="section-break">How It Works</h2>
+
+<h3>Scanning (Audit)</h3>
+
+<div class="card" style="margin-bottom:20px;">
+<h4 style="margin-top:0;">1. Discover Files</h4>
+<p><code>fast-glob</code> finds all <code>.html/.htm/.jsx/.tsx/.css/.scss/.less</code> files. Auto-skips: <code>node_modules/</code>, <code>dist/</code>, <code>build/</code>, <code>target/</code>, <code>out/</code>, <code>.next/</code>, <code>.nuxt/</code>, <code>.svelte-kit/</code>, <code>.git/</code>, <code>coverage/</code>, <code>vendor/</code>, <code>__generated__/</code>, <code>.cache/</code>, <code>*.test.*</code>, <code>*.spec.*</code>, <code>__tests__/</code>, <code>__mocks__/</code>, <code>test/</code>, <code>tests/</code>, <code>e2e/</code>, <code>cypress/</code>, <code>playwright/</code></p>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+<h4 style="margin-top:0;">2. Parallel Scan (batch of 100 files)</h4>
+<p>All files in each batch analyzed simultaneously via <code>Promise.all</code>. Within each file, all 3 analyzers run in parallel:</p>
+<table>
+  <tr><th>Analyzer</th><th>Parser</th><th>What It Checks</th></tr>
+  <tr>
+    <td><strong>HTML/JSX Analyzer</strong></td>
+    <td>Babel AST + regex</td>
+    <td>Alt text, headings, keyboard handlers, links, forms, page titles, target="_blank", landmarks, lang attribute, duplicate IDs</td>
+  </tr>
+  <tr>
+    <td><strong>CSS Analyzer</strong></td>
+    <td>PostCSS AST</td>
+    <td>Color contrast (text + non-text), CSS var() resolution for dark mode, font size/weight, focus outlines, touch targets, :focus-visible, prefers-reduced-motion, SVG fill/stroke contrast</td>
+  </tr>
+  <tr>
+    <td><strong>Component Analyzer</strong></td>
+    <td>Babel AST (JSX/TSX)</td>
+    <td>Duplicate aria-labels, dialog labels, tabindex misuse, interactive state (aria-selected/checked), fake interactivity, decorative images, ALL CAPS labels, aria-hidden on interactive, fake headings</td>
+  </tr>
+</table>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+<h4 style="margin-top:0;">3. Score</h4>
+<p>Each violation deducts points: <strong style="color:#ef4444;">MUST = -10</strong>, <strong style="color:#f97316;">SHOULD = -4</strong>, <strong style="color:#3b82f6;">MAY = -1</strong>. Scores calculated per-file, per-category, and overall (0-100).</p>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+<h4 style="margin-top:0;">4. Report</h4>
+<p>HTML report generated in project directory and auto-opened in browser. Includes scores, category bars, AX team checkpoint coverage, top issues with affected files, and collapsible file-by-file violation details.</p>
+</div>
+
+<h3>Auto-Fixing (18 rule types)</h3>
+
+<ol>
+  <li>Same parallel scan as above finds all violations</li>
+  <li>Filter to only auto-fixable violations (18 rule types)</li>
+  <li>For each fixable violation: look up fixer function by rule ID, read original line, generate replacement</li>
+  <li>Sort edits bottom-up per file (so line numbers don't shift)</li>
+  <li>Write all modified files to disk in one batch</li>
+</ol>
+
+<p><strong>Auto-fixable:</strong> Alt text placeholders, keyboard handlers, focus outlines, heading levels, font sizes, text styling, aria-required, target="_blank" warnings, removing fake interactivity, hiding decorative images, lang attribute</p>
+
+<h3>Manual Fixes (remaining violations)</h3>
+<p>These can't be auto-fixed because they require human decisions:</p>
+
+<table>
+  <tr><th>Category</th><th>Why manual?</th></tr>
+  <tr><td>Touch target sizing</td><td>Needs design/layout changes</td></tr>
+  <tr><td>Color contrast</td><td>Needs color palette decisions</td></tr>
+  <tr><td>Landmark regions</td><td>Needs app structure decisions</td></tr>
+  <tr><td>Focus management in modals</td><td>Needs behavior logic</td></tr>
+  <tr><td>DOM order</td><td>Needs layout restructuring</td></tr>
+  <tr><td>Interactive element state</td><td>Needs aria-selected/aria-current logic</td></tr>
+  <tr><td>Content below headings</td><td>Needs content restructuring</td></tr>
+</table>
+
+<!-- STANDARDS COVERAGE -->
+<h2 class="section-break">Standards Coverage</h2>
+
+<div class="two-col" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom:24px;">
+  <div class="card" style="border-left: 4px solid #4F46E5;">
+    <h4 style="color:#4F46E5;">Apple AA+ v4.1.1</h4>
+    <p>Typography, Information Architecture, Color, Visual Indicators, Animation, Interaction</p>
+  </div>
+  <div class="card" style="border-left: 4px solid #10B981;">
+    <h4 style="color:#10B981;">WCAG 2.1 / 2.2 (AA)</h4>
+    <p>Perceivable, Operable, Understandable, Robust</p>
+  </div>
+  <div class="card" style="border-left: 4px solid #F97316;">
+    <h4 style="color:#F97316;">Apple HIG</h4>
+    <p>Dynamic Type, VoiceOver, Touch Targets, Reduce Motion</p>
+  </div>
+</div>
+
+<!-- SCORING SYSTEM -->
+<h2>Scoring System</h2>
+
+<div class="score-row">
+  <div class="score-card red"><div class="val" style="color:#EF4444;">-10</div><div class="lbl">MUST violation</div></div>
+  <div class="score-card orange"><div class="val" style="color:#F97316;">-4</div><div class="lbl">SHOULD violation</div></div>
+  <div class="score-card blue"><div class="val" style="color:#3B82F6;">-1</div><div class="lbl">MAY violation</div></div>
+</div>
+<p style="text-align:center; color:#6b7280;">Score starts at 100. Below 80 = CLI exits with error (fail CI/CD). Categories scored proportionally across files.</p>
+
+<!-- ALL 59 RULES -->
+<h2 class="section-break">59 Accessibility Rules</h2>
+
+<h3>Color Contrast — 4 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>CC-001</td><td><span class="badge badge-must">MUST</span></td><td>Normal text contrast &ge; 4.5:1</td><td></td></tr>
+  <tr><td>CC-002</td><td><span class="badge badge-must">MUST</span></td><td>Large text contrast &ge; 3:1</td><td></td></tr>
+  <tr><td>CC-003</td><td><span class="badge badge-must">MUST</span></td><td>Non-text UI element contrast &ge; 3:1</td><td></td></tr>
+  <tr><td>CC-004</td><td><span class="badge badge-must">MUST</span></td><td>No color-alone info conveyance</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+</table>
+
+<h3>Typography — 11 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>TYP-001</td><td><span class="badge badge-must">MUST</span></td><td>Underlines only for links</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>TYP-002</td><td><span class="badge badge-must">MUST</span></td><td>Font size &ge; 10px</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>TYP-003</td><td><span class="badge badge-should">SHOULD</span></td><td>Form inputs &ge; 16px</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>TYP-004</td><td><span class="badge badge-should">SHOULD</span></td><td>No font-weight below 200</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>TYP-005</td><td><span class="badge badge-should">SHOULD</span></td><td>No justified text</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>TYP-006</td><td><span class="badge badge-must">MUST</span></td><td>No italic large text blocks</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>TYP-007</td><td><span class="badge badge-must">MUST</span></td><td>No ALL CAPS large text blocks</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>TYP-008</td><td><span class="badge badge-must">MUST</span></td><td>Line length max ~80 chars</td><td></td></tr>
+  <tr><td>TYP-009</td><td><span class="badge badge-must">MUST</span></td><td>Support bold text (iOS)</td><td></td></tr>
+  <tr><td>TYP-010</td><td><span class="badge badge-should">SHOULD</span></td><td>Use system text styles</td><td></td></tr>
+  <tr><td>TYP-011</td><td><span class="badge badge-must">MUST</span></td><td>macOS body text &ge; 13pt</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+</table>
+
+<h3>Keyboard &amp; Focus — 10 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>KF-001</td><td><span class="badge badge-must">MUST</span></td><td>Clickable elements work with keyboard</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>KF-002</td><td><span class="badge badge-must">MUST</span></td><td>Visible focus indicator (3:1 contrast)</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>KF-003</td><td><span class="badge badge-should">SHOULD</span></td><td>DOM order matches visual order</td><td></td></tr>
+  <tr><td>KF-004</td><td><span class="badge badge-must">MUST</span></td><td>Focus not lost during navigation</td><td></td></tr>
+  <tr><td>KF-005</td><td><span class="badge badge-must">MUST</span></td><td>Focus directed to new content</td><td></td></tr>
+  <tr><td>KF-006</td><td><span class="badge badge-must">MUST</span></td><td>Skip-to-content link present</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>KF-007</td><td><span class="badge badge-must">MUST</span></td><td>target="_blank" links warn users</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>KF-008</td><td><span class="badge badge-must">MUST</span></td><td>Non-interactive elements must not receive focus</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>KF-010</td><td><span class="badge badge-should">SHOULD</span></td><td>Use :focus-visible instead of :focus</td><td></td></tr>
+  <tr><td>KF-011</td><td><span class="badge badge-must">MUST</span></td><td>Hidden elements must not be focusable</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+</table>
+
+<h3>Information Architecture — 14 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>IA-001</td><td><span class="badge badge-must">MUST</span></td><td>Logical content order</td><td></td></tr>
+  <tr><td>IA-002</td><td><span class="badge badge-should">SHOULD</span></td><td>CSS-disabled readability</td><td></td></tr>
+  <tr><td>IA-003</td><td><span class="badge badge-must">MUST</span></td><td>View hierarchy ordering (iOS/macOS)</td><td></td></tr>
+  <tr><td>IA-004</td><td><span class="badge badge-must">MUST</span></td><td>Information chunking</td><td></td></tr>
+  <tr><td>IA-005</td><td><span class="badge badge-must">MUST</span></td><td>Related content discoverable</td><td></td></tr>
+  <tr><td>IA-006</td><td><span class="badge badge-must">MUST</span></td><td>No single-orientation lock</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>IA-007</td><td><span class="badge badge-should">SHOULD</span></td><td>Info visible, not tooltip-only</td><td></td></tr>
+  <tr><td>IA-008</td><td><span class="badge badge-must">MUST</span></td><td>PDF tags logically nested</td><td></td></tr>
+  <tr><td>IA-009</td><td><span class="badge badge-should">SHOULD</span></td><td>Page title must be descriptive</td><td></td></tr>
+  <tr><td>IA-010</td><td><span class="badge badge-should">SHOULD</span></td><td>Interactive state programmatically conveyed</td><td></td></tr>
+  <tr><td>IA-011</td><td><span class="badge badge-must">MUST</span></td><td>No fake interactivity on non-interactive elements</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>IA-012</td><td><span class="badge badge-must">MUST</span></td><td>Page must have landmark regions</td><td></td></tr>
+  <tr><td>IA-013</td><td><span class="badge badge-must">MUST</span></td><td>Page language (lang) must be defined</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>IA-014</td><td><span class="badge badge-must">MUST</span></td><td>No duplicate IDs</td><td></td></tr>
+</table>
+
+<h3>Headings — 4 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>HD-001</td><td><span class="badge badge-must">MUST</span></td><td>Sequential heading order (no skipping)</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>HD-002</td><td><span class="badge badge-should">SHOULD</span></td><td>Content below headings</td><td></td></tr>
+  <tr><td>HD-003</td><td><span class="badge badge-should">SHOULD</span></td><td>Modal headings start at h2</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>HD-004</td><td><span class="badge badge-should">SHOULD</span></td><td>Section titles must use semantic headings</td><td></td></tr>
+</table>
+
+<h3>Forms &amp; Modals — 4 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>FM-001</td><td><span class="badge badge-must">MUST</span></td><td>Required fields identifiable (aria-required)</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>FM-002</td><td><span class="badge badge-must">MUST</span></td><td>Focus moves into modal on open</td><td></td></tr>
+  <tr><td>FM-003</td><td><span class="badge badge-must">MUST</span></td><td>Focus returns to trigger on close</td><td></td></tr>
+  <tr><td>FM-004</td><td><span class="badge badge-must">MUST</span></td><td>No full focus trapping</td><td></td></tr>
+</table>
+
+<h3>Images &amp; ARIA — 6 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>IM-001</td><td><span class="badge badge-must">MUST</span></td><td>Functional images need alt text / aria-label</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>IM-002</td><td><span class="badge badge-must">MUST</span></td><td>No duplicate aria-labels</td><td></td></tr>
+  <tr><td>IM-003</td><td><span class="badge badge-must">MUST</span></td><td>Decorative images use alt=""</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>IM-004</td><td><span class="badge badge-must">MUST</span></td><td>Decorative images hidden from AT</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>IM-005</td><td><span class="badge badge-should">SHOULD</span></td><td>Alt text must not be ALL CAPS</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+  <tr><td>IM-006</td><td><span class="badge badge-must">MUST</span></td><td>Interactive elements not hidden with aria-hidden</td><td><span class="badge badge-fix">AUTO-FIX</span></td></tr>
+</table>
+
+<h3>Touch Targets — 2 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>TT-001</td><td><span class="badge badge-must">MUST</span></td><td>Minimum 24x24px</td><td></td></tr>
+  <tr><td>TT-002</td><td><span class="badge badge-should">SHOULD</span></td><td>Recommended 44x44px (Apple HIG)</td><td></td></tr>
+</table>
+
+<h3>Responsiveness — 4 rules</h3>
+<table>
+  <tr><th>Rule</th><th>Severity</th><th>Description</th><th>Fix</th></tr>
+  <tr><td>RS-001</td><td><span class="badge badge-must">MUST</span></td><td>No layout break at 200% zoom</td><td></td></tr>
+  <tr><td>RS-002</td><td><span class="badge badge-must">MUST</span></td><td>No 2D scrolling at 200% zoom</td><td></td></tr>
+  <tr><td>RS-003</td><td><span class="badge badge-must">MUST</span></td><td>Content responsive at 400% zoom</td><td></td></tr>
+  <tr><td>RS-004</td><td><span class="badge badge-must">MUST</span></td><td>Animations respect prefers-reduced-motion</td><td></td></tr>
+</table>
+
+<!-- AX TEAM CHECKPOINT MAPPING -->
+<h2 class="section-break">AX Team QA Checkpoint Mapping</h2>
+<p>Each checkpoint from the AX team's 19-point QA checklist is mapped to one or more ax-mcp rules. The HTML report shows pass/fail status per checkpoint.</p>
+
+<table>
+  <tr><th>ID</th><th>Checkpoint</th><th>Rules</th></tr>
+  <tr><td>QA-1</td><td>Focus outline visibility &amp; contrast</td><td>KF-002</td></tr>
+  <tr><td>QA-2</td><td>Text color contrast (4.5:1 / 3:1)</td><td>CC-001, CC-002</td></tr>
+  <tr><td>QA-3</td><td>Non-text UI element contrast (3:1)</td><td>CC-003</td></tr>
+  <tr><td>QA-4</td><td>No color-alone info conveyance</td><td>CC-004</td></tr>
+  <tr><td>QA-5</td><td>Responsiveness at 200% zoom</td><td>RS-001, RS-002</td></tr>
+  <tr><td>QA-6</td><td>Keyboard navigation &amp; focus order</td><td>KF-001, KF-002, KF-003, KF-004</td></tr>
+  <tr><td>QA-7</td><td>Focus directed to new content</td><td>KF-005</td></tr>
+  <tr><td>QA-8</td><td>Page titles unique &amp; descriptive</td><td>IA-009</td></tr>
+  <tr><td>QA-9</td><td>Touch targets sufficient size</td><td>TT-001, TT-002</td></tr>
+  <tr><td>T-1</td><td>Programmatic labels &amp; unique labels</td><td>IM-001, IM-002, IM-003</td></tr>
+  <tr><td>T-2</td><td>Font-size minimum 10px</td><td>TYP-002</td></tr>
+  <tr><td>T-3</td><td>No all-caps large text blocks</td><td>TYP-007</td></tr>
+  <tr><td>T-4</td><td>Responsive at 400% zoom</td><td>RS-003</td></tr>
+  <tr><td>T-5</td><td>Interactive element state visible</td><td>IA-010</td></tr>
+  <tr><td>T-6</td><td>Heading order sequential</td><td>HD-001, HD-002</td></tr>
+  <tr><td>T-7</td><td>Modal headings start at h2</td><td>HD-003</td></tr>
+  <tr><td>T-8</td><td>Modal focus management</td><td>FM-002, FM-003, FM-004</td></tr>
+  <tr><td>T-9</td><td>New window warning for users</td><td>KF-007</td></tr>
+  <tr><td>T-10</td><td>Required fields identifiable</td><td>FM-001</td></tr>
+</table>
+
+<!-- SETUP & INSTALLATION -->
+<h2 class="section-break">Setup &amp; Installation</h2>
+
+<h3>For Developers &amp; QA</h3>
+
+<h4>Step 1: Install</h4>
+<pre>git clone https://github.pie.apple.com/s-agasti/ax-mcp.git
+cd ax-mcp
+npm install
+npm run build
+npm install -g .</pre>
+
+<h4>Step 2: Setup (auto-configures Claude Code)</h4>
+<pre>ax-mcp setup</pre>
+<p>This automatically adds ax-mcp to your Claude Code configuration with all permissions. Existing settings are preserved.</p>
+
+<h4>Step 3: Use</h4>
+<pre># In Claude Code (any project):
+audit this project for accessibility
+
+# Or via CLI:
+ax-mcp audit /path/to/project --format html
+ax-mcp fix /path/to/project --apply</pre>
+
+<h3>CLI Commands</h3>
+<table>
+  <tr><th>Command</th><th>Description</th></tr>
+  <tr><td><code>ax-mcp audit [path]</code></td><td>Full project audit. Options: --format html/json/text, --severity, --category</td></tr>
+  <tr><td><code>ax-mcp audit-file &lt;file&gt;</code></td><td>Single file audit with per-category breakdown</td></tr>
+  <tr><td><code>ax-mcp fix [path]</code></td><td>Preview auto-fixes (add --apply to write changes)</td></tr>
+  <tr><td><code>ax-mcp rules</code></td><td>List all 59 rules with severity and auto-fix status</td></tr>
+  <tr><td><code>ax-mcp setup</code></td><td>Auto-configure Claude Code MCP integration</td></tr>
+  <tr><td><code>ax-mcp update</code></td><td>Pull latest changes from git, rebuild, and reinstall globally</td></tr>
+  <tr><td><code>ax-mcp serve</code></td><td>Start MCP server (used by Claude Code internally)</td></tr>
+</table>
+
+<!-- HTML REPORT -->
+<h2 class="section-break">HTML Report</h2>
+<p>Every audit automatically generates <code>ax-report.html</code> in the project directory and opens it in the browser. The report includes:</p>
+
+<ul>
+  <li><strong>Overall score</strong> with pass/fail label (Passing &ge;80, Needs Work 50-79, Critical &lt;50)</li>
+  <li><strong>Category score bars</strong> for all 9 categories</li>
+  <li><strong>AX Team Checkpoint Coverage</strong> — pass/fail for all 19 QA checkpoints</li>
+  <li><strong>Top Issues table</strong> with severity, rule, description, affected files, and count</li>
+  <li><strong>File-by-File Report</strong> — collapsible sections per file with every violation: line number, message, code snippet, fix suggestion, and auto-fix badge</li>
+</ul>
+
+<!-- TECH STACK -->
+<h2 class="section-break">Tech Stack</h2>
+<table>
+  <tr><th>Component</th><th>Technology</th><th>Purpose</th></tr>
+  <tr><td>Runtime</td><td>Node.js 18+</td><td>Server-side JavaScript execution</td></tr>
+  <tr><td>Language</td><td>TypeScript 5+</td><td>Type-safe development with strict mode</td></tr>
+  <tr><td>MCP SDK</td><td>@modelcontextprotocol/sdk 1.29</td><td>Claude Code MCP server protocol</td></tr>
+  <tr><td>JSX/TSX Parser</td><td>@babel/parser</td><td>Parse React components into AST</td></tr>
+  <tr><td>CSS Parser</td><td>PostCSS</td><td>Parse CSS/SCSS into AST for analysis</td></tr>
+  <tr><td>File Discovery</td><td>fast-glob</td><td>Find files by pattern, batch of 100</td></tr>
+  <tr><td>CLI Framework</td><td>Commander</td><td>CLI commands (audit, fix, rules, setup, serve)</td></tr>
+  <tr><td>Schema Validation</td><td>Zod</td><td>MCP tool parameter validation</td></tr>
+  <tr><td>Color Math</td><td>Built-in WCAG calculator</td><td>Luminance + contrast ratio computation</td></tr>
+  <tr><td>AST Walking</td><td>Custom walker (zero deps)</td><td>Traverse Babel AST without @babel/traverse</td></tr>
+  <tr><td>Report</td><td>Self-contained HTML</td><td>Inline CSS, no external dependencies</td></tr>
+</table>
+
+<!-- ROADMAP -->
+<h2 class="section-break">Roadmap</h2>
+<table>
+  <tr><th>Phase</th><th>Feature</th><th>Status</th></tr>
+  <tr><td>v1.0</td><td>59 rules, 3 analyzers, HTML report, CLI + MCP</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v1.0</td><td>CSS variable resolution for dark mode contrast</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v1.0</td><td>SVG icon/border contrast detection (CC-003)</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v1.1</td><td>Vue &amp; Angular template support</td><td>Planned</td></tr>
+  <tr><td>v1.2</td><td>SwiftUI accessibility checks</td><td>Planned</td></tr>
+  <tr><td>v2.0</td><td>CI/CD GitHub Action integration</td><td>Planned</td></tr>
+  <tr><td>v2.0</td><td>Historical trend tracking &amp; dashboards</td><td>Planned</td></tr>
+</table>
+
+<!-- FOOTER -->
+<div style="text-align:center; color:#9ca3af; font-size:12px; margin-top:60px; padding-top:16px; border-top:1px solid #e5e7eb;">
+  ax-mcp v1.0.0 &middot; April 2026 &middot; Apple Confidential
+</div>
+
+</div>
+</body>
+</html>
