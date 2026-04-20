@@ -120,22 +120,12 @@ export function registerFixTool(server: McpServer): void {
           log(`Applied ${fixedCount} fixes across ${patches.length} files`);
         }
 
-        // When applying (not dry-run), return compact response with diffs
+        // When applying (not dry-run), return compact response
         if (!dryRun) {
-          // Compact diff: group by file, show before/after for each change
-          const compactDiff = patches.map((p) => {
-            const shortPath = p.filePath.split('/').slice(-2).join('/');
-            const changes = p.edits.map((e) =>
-              `  L${e.line} [${e.ruleId}] ${e.description}\n    - ${e.originalText.trim()}\n    + ${e.replacementText.trim()}`
-            ).join('\n');
-            return `${shortPath}:\n${changes}`;
-          }).join('\n\n');
-
           return ok({
             fixed: fixedCount,
             filesModified: patches.length,
             manualRequired: manualItems.length,
-            changes: compactDiff,
             summary: `${fixedCount} fixes applied across ${patches.length} files. ${manualItems.length} violations remain for manual review.`,
           });
         }
