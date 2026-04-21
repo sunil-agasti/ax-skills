@@ -35,6 +35,9 @@ const DEFAULT_EXCLUDE = [
   '**/e2e/**',
   '**/cypress/**',
   '**/playwright/**',
+  '**/test-fixtures/**',
+  '**/fixtures/**',
+  '**/docs/**',
 ];
 
 const MAX_FILE_SIZE = 500 * 1024; // 500KB
