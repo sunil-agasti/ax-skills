@@ -1,0 +1,95 @@
+import { Rule } from '../types.js';
+
+export const listsTablesRules: Rule[] = [
+  {
+    id: 'LT-001',
+    category: 'lists-tables',
+    severity: 'MUST',
+    standard: ['WCAG-2.1'],
+    title: 'Lists must use proper ul/ol/li elements',
+    description:
+      'Lists must be constructed using proper semantic elements (ul, ol, li). Do not simulate lists with line breaks or manual numbering.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'LT-002',
+    category: 'lists-tables',
+    severity: 'MUST',
+    standard: ['WCAG-2.1'],
+    title: 'List items must be inside a list container',
+    description:
+      'li elements must be contained within a ul, ol, or menu parent element.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'LT-003',
+    category: 'lists-tables',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1'],
+    title: 'Definition lists must be properly structured',
+    description:
+      'dl elements must contain properly ordered dt and dd elements. Each dt must be followed by at least one dd.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'LT-004',
+    category: 'lists-tables',
+    severity: 'MUST',
+    standard: ['WCAG-2.1'],
+    title: 'Tables must use proper caption or aria-label',
+    description:
+      'Data tables must have a caption element or aria-label/aria-labelledby to identify the purpose of the table.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'LT-005',
+    category: 'lists-tables',
+    severity: 'MUST',
+    standard: ['WCAG-2.1'],
+    title: 'Table cells must be associated with headers',
+    description:
+      'In data tables, td elements must be associated with th elements via scope, headers attribute, or implicit row/column relationship.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'LT-006',
+    category: 'lists-tables',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1'],
+    title: 'Table headers must have associated data cells',
+    description:
+      'th elements in data tables must have at least one associated td cell.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+  {
+    id: 'LT-007',
+    category: 'lists-tables',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1'],
+    title: 'Scope attribute on th must be valid',
+    description:
+      'The scope attribute on th elements must have a valid value: row, col, rowgroup, or colgroup.',
+    wcagCriteria: '1.3.1',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
+];

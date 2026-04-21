@@ -38,6 +38,10 @@ export function calculateCategoryScores(violations: Violation[]): CategoryScore[
     FM: 'forms-modals',
     IM: 'images-aria',
     RS: 'responsiveness',
+    AR: 'aria',
+    LT: 'lists-tables',
+    DP: 'deprecated',
+    MD: 'media',
   };
 
   for (const v of violations) {

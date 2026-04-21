@@ -4,6 +4,8 @@ export interface AnalyzerContext {
   filePath: string;
   fileContent: string;
   fileType: FileType;
+  url?: string;
+  colorScheme?: 'light' | 'dark';
 }
 
 export interface AnalyzerResult {

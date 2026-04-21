@@ -44,7 +44,16 @@
     "fast-glob": "^3.3.0",
     "postcss": "^8.5.0"
   },
+  "peerDependencies": {
+    "playwright": "^1.50.0"
+  },
+  "peerDependenciesMeta": {
+    "playwright": {
+      "optional": true
+    }
+  },
   "devDependencies": {
+    "@playwright/test": "^1.59.1",
     "@types/babel__traverse": "^7.20.0",
     "@types/node": "^22.0.0",
     "typescript": "6.0.3"
