@@ -68,14 +68,14 @@
 <!-- COVER PAGE -->
 <div class="cover">
   <h1>ax</h1>
-  <div class="subtitle">Full-Stack Accessibility Auditing &amp; Auto-Fix Agent</div>
-  <p style="color:#6b7280; font-size:16px;">A CLI + Claude Code agent that scans web projects against Apple AA+ Standard v4.1.1,<br>WCAG 2.1/2.2, and Apple HIG — then auto-fixes what it can.</p>
+  <div class="subtitle">Accessibility Auditing, Auto-Fix &amp; Runtime Analysis</div>
+  <p style="color:#6b7280; font-size:16px;">A CLI + Claude Code agent that scans web projects against Apple AA+ Standard v4.1.1,<br>WCAG 2.1/2.2, and Apple HIG — with real browser rendering for contrast in light &amp; dark mode.</p>
 
   <div class="stats">
-    <div class="stat"><div class="num">59</div><div class="label">Rules</div></div>
-    <div class="stat"><div class="num">9</div><div class="label">Categories</div></div>
+    <div class="stat"><div class="num">92</div><div class="label">Rules</div></div>
+    <div class="stat"><div class="num">13</div><div class="label">Categories</div></div>
     <div class="stat"><div class="num">18</div><div class="label">Auto-Fixes</div></div>
-    <div class="stat"><div class="num">3</div><div class="label">Analyzers</div></div>
+    <div class="stat"><div class="num">4</div><div class="label">Analyzers</div></div>
   </div>
 
   <div class="meta">
@@ -92,12 +92,13 @@
   <strong>Problem:</strong> Accessibility (AX) auditing is manual, slow, and inconsistent. QA teams follow a 19-point checklist by hand, and developers lack real-time feedback on violations during development.
 </div>
 
-<p><strong>ax</strong> automates accessibility auditing by scanning every HTML, JSX, TSX, CSS, and SCSS file in a project against 59 rules derived from three industry standards. It generates a visual HTML report with scores, file-by-file violations, and AX team checkpoint coverage — then offers to auto-fix issues with a single command.</p>
+<p><strong>ax</strong> automates accessibility auditing by scanning every HTML, JSX, TSX, CSS, and SCSS file in a project against 92 rules derived from three industry standards. It performs both static source analysis and runtime DOM analysis (via Playwright) to check real rendered contrast in light and dark mode. It generates a visual HTML report with scores, file-by-file violations, and AX team checkpoint coverage — then offers to auto-fix issues with a single command.</p>
 
 <h3>Key Capabilities</h3>
 <ul>
-  <li><strong>59 rules</strong> across 9 categories covering color contrast, typography, keyboard navigation, focus management, touch targets, headings, forms, images/ARIA, and responsiveness</li>
+  <li><strong>92 rules</strong> across 13 categories covering color contrast, typography, keyboard navigation, focus management, touch targets, headings, forms, images/ARIA, responsiveness, ARIA validation, lists &amp; tables, deprecated elements, and media</li>
   <li><strong>18 auto-fixable rules</strong> that can be applied with one command</li>
+  <li><strong>Runtime DOM analysis</strong> via Playwright — tests real rendered contrast in both light mode and dark mode using a headless Chromium browser</li>
   <li><strong>Visual HTML report</strong> auto-opens in browser with scores, checkpoint coverage, and per-file details</li>
   <li><strong>Two modes:</strong> Standalone CLI for CI/CD integration, and Claude Code agent for natural language interaction</li>
   <li><strong>Zero-config setup:</strong> <code>ax setup</code> installs the Claude Code agent automatically</li>
@@ -155,11 +156,16 @@ ax fix /path/to/project --apply</pre>
 <pre>src/
 ├── cli.ts                  CLI entry (audit, fix, rules, setup)
 ├── agent-template.ts       Claude Code agent definition
-├── rules/categories/       59 rules in 9 category files
+├── rules/categories/       92 rules in 13 category files
 ├── analyzers/
 │   ├── html-jsx-analyzer   Scans HTML/JSX/TSX (Babel AST + regex)
 │   ├── css-analyzer        Scans CSS/SCSS (PostCSS AST)
-│   └── component-analyzer  Cross-cutting JSX checks (AST)
+│   ├── component-analyzer  Cross-cutting JSX checks (AST)
+│   └── runtime/
+│       ├── runtime-dom-analyzer  Playwright orchestrator (light + dark)
+│       ├── browser-manager       Browser lifecycle management
+│       ├── page-analyzer         Per-page check runner
+│       └── checks/               Runtime check modules
 ├── fixers/registry.ts      18 auto-fix functions
 ├── scoring/index.ts        Per-file, per-category, overall scoring
 └── report/html-reporter.ts Visual HTML report generator</pre>
@@ -182,7 +188,7 @@ ax fix /path/to/project --apply</pre>
   <tr>
     <td><strong>HTML/JSX Analyzer</strong></td>
     <td>Babel AST + regex</td>
-    <td>Alt text, headings, keyboard handlers, links, forms, page titles, target="_blank", landmarks, lang attribute, duplicate IDs</td>
+    <td>Alt text, headings, keyboard handlers, links, forms, page titles, target="_blank", landmarks, lang attribute, duplicate IDs, ARIA roles, deprecated elements, lists, tables, iframes, media, buttons</td>
   </tr>
   <tr>
     <td><strong>CSS Analyzer</strong></td>
@@ -193,6 +199,11 @@ ax fix /path/to/project --apply</pre>
     <td><strong>Component Analyzer</strong></td>
     <td>Babel AST (JSX/TSX)</td>
     <td>Duplicate aria-labels, dialog labels, tabindex misuse, interactive state (aria-selected/checked), fake interactivity, decorative images, ALL CAPS labels, aria-hidden on interactive, fake headings</td>
+  </tr>
+  <tr>
+    <td><strong>Runtime DOM Analyzer</strong></td>
+    <td>Playwright (Chromium)</td>
+    <td>Real rendered contrast (light + dark mode), computed styles, focus indicator visibility, scrollable region keyboard access. Tests what users actually see.</td>
   </tr>
 </table>
 </div>
@@ -262,7 +273,7 @@ ax fix /path/to/project --apply</pre>
 <p style="text-align:center; color:#6b7280;">Score starts at 100. Below 80 = CLI exits with error (fail CI/CD). Categories scored proportionally across files.</p>
 
 <!-- ALL 59 RULES -->
-<h2 class="section-break">59 Accessibility Rules</h2>
+<h2 class="section-break">92 Accessibility Rules</h2>
 
 <h3>Color Contrast — 4 rules</h3>
 <table>
@@ -422,10 +433,10 @@ ax fix /path/to/project --apply</pre>
 <h3>CLI Commands</h3>
 <table>
   <tr><th>Command</th><th>Description</th></tr>
-  <tr><td><code>ax audit [path]</code></td><td>Full project audit. Options: --format html/json/text, --severity, --category</td></tr>
+  <tr><td><code>ax audit [path]</code></td><td>Full project audit (static + runtime). Options: --format html/json/text, --severity, --category, --url, --no-runtime, --color-scheme</td></tr>
   <tr><td><code>ax audit-file &lt;file&gt;</code></td><td>Single file audit with per-category breakdown</td></tr>
   <tr><td><code>ax fix [path]</code></td><td>Preview auto-fixes (add --apply to write changes)</td></tr>
-  <tr><td><code>ax rules</code></td><td>List all 59 rules with severity and auto-fix status</td></tr>
+  <tr><td><code>ax rules</code></td><td>List all 92 rules with severity and auto-fix status</td></tr>
   <tr><td><code>ax setup</code></td><td>Install Claude Code agent</td></tr>
   <tr><td><code>ax update</code></td><td>Pull latest changes from git, rebuild, and reinstall globally</td></tr>
 </table>
@@ -450,6 +461,7 @@ ax fix /path/to/project --apply</pre>
   <tr><td>Language</td><td>TypeScript 5+</td><td>Type-safe development with strict mode</td></tr>
   <tr><td>JSX/TSX Parser</td><td>@babel/parser</td><td>Parse React components into AST</td></tr>
   <tr><td>CSS Parser</td><td>PostCSS</td><td>Parse CSS/SCSS into AST for analysis</td></tr>
+  <tr><td>Browser Testing</td><td>Playwright (Chromium)</td><td>Runtime DOM analysis, light + dark mode contrast</td></tr>
   <tr><td>File Discovery</td><td>fast-glob</td><td>Find files by pattern, batch of 100</td></tr>
   <tr><td>CLI Framework</td><td>Commander</td><td>CLI commands (audit, fix, rules, setup)</td></tr>
   <tr><td>Color Math</td><td>Built-in WCAG calculator</td><td>Luminance + contrast ratio computation</td></tr>
@@ -464,10 +476,14 @@ ax fix /path/to/project --apply</pre>
   <tr><td>v1.0</td><td>59 rules, 3 analyzers, HTML report, CLI</td><td><span class="badge badge-fix">DONE</span></td></tr>
   <tr><td>v1.0</td><td>CSS variable resolution for dark mode contrast</td><td><span class="badge badge-fix">DONE</span></td></tr>
   <tr><td>v1.0</td><td>SVG icon/border contrast detection (CC-003)</td><td><span class="badge badge-fix">DONE</span></td></tr>
-  <tr><td>v1.1</td><td>Vue &amp; Angular template support</td><td>Planned</td></tr>
-  <tr><td>v1.2</td><td>SwiftUI accessibility checks</td><td>Planned</td></tr>
-  <tr><td>v2.0</td><td>CI/CD GitHub Action integration</td><td>Planned</td></tr>
-  <tr><td>v2.0</td><td>Historical trend tracking &amp; dashboards</td><td>Planned</td></tr>
+  <tr><td>v2.0</td><td>Claude Code agent (replaced MCP server)</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v2.0</td><td>Runtime DOM analysis via Playwright (light + dark mode)</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v2.0</td><td>33 new rules: ARIA, forms, tables, media, deprecated (59 &rarr; 92)</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v2.0</td><td>URL scanning (--url http://localhost:3000)</td><td><span class="badge badge-fix">DONE</span></td></tr>
+  <tr><td>v2.1</td><td>Vue &amp; Angular template support</td><td>Planned</td></tr>
+  <tr><td>v2.2</td><td>SwiftUI accessibility checks</td><td>Planned</td></tr>
+  <tr><td>v3.0</td><td>CI/CD GitHub Action integration</td><td>Planned</td></tr>
+  <tr><td>v3.0</td><td>Historical trend tracking &amp; dashboards</td><td>Planned</td></tr>
 </table>
 
 <!-- FOOTER -->

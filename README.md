@@ -2,62 +2,47 @@
 
 # ax
 
-**Full-Stack Accessibility Auditing & Auto-Fix Agent**
+**Accessibility Auditing, Auto-Fix & Runtime Analysis**
 
 [![Node.js](https://img.shields.io/badge/Node.js-18+-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178C6?logo=typescript&logoColor=white)](https://typescriptlang.org)
-[![Rules](https://img.shields.io/badge/Rules-59-22c55e)]()
+[![Rules](https://img.shields.io/badge/Rules-92-22c55e)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-Scan any project for accessibility violations. Get scores. Auto-fix issues.
+Scan any project for accessibility violations. Get scores. Auto-fix issues. Test real rendered contrast in light and dark mode.
 
-Works as a **Claude Code agent** or a **standalone CLI**.
+Works as a **standalone CLI** or a **Claude Code agent**.
 
-[Quick Start](#quick-start) · [59 Rules](#59-rules) · [HTML Report](#html-report) · [Architecture](#architecture) · [CLI Usage](#cli-usage) · [Agent Integration](#claude-code-agent)
+[Quick Start](#quick-start) · [How It Works](#how-it-works) · [92 Rules](#92-rules-across-13-categories) · [CLI Reference](#cli-reference) · [Claude Code Agent](#claude-code-agent)
 
 </div>
 
 ---
 
-## What is ax?
+## What does ax do?
 
-**ax** is an accessibility auditing agent that checks your code against three industry standards:
+**ax** checks your code against three accessibility standards and tells you exactly what's wrong, where, and how to fix it.
 
-| Standard | Coverage |
-|----------|----------|
-| **Apple AA+ Standard v4.1.1** | Typography, information architecture, color, visual indicators, animation, interaction |
-| **WCAG 2.1 / 2.2 (AA level)** | Perceivable, operable, understandable, robust |
-| **Apple Human Interface Guidelines** | Dynamic Type, VoiceOver, touch targets, reduce motion |
+| Standard | What it checks |
+|----------|---------------|
+| **WCAG 2.1 / 2.2 (AA)** | Color contrast, keyboard access, forms, headings, ARIA, media captions, tables, landmarks |
+| **Apple AA+ Standard v4.1.1** | Typography, information architecture, visual indicators, animation, interaction |
+| **Apple HIG** | Dynamic Type, VoiceOver, touch targets, reduce motion |
 
-It analyzes **HTML**, **JSX/TSX**, and **CSS/SCSS** files to find violations, calculates an accessibility score (0-100) per file and per category, generates a **visual HTML report** that auto-opens in your browser, and can **auto-fix 18 rule types** with a single command.
+### Two analysis modes working together
+
+| Mode | What it sees | How |
+|------|-------------|-----|
+| **Static analysis** | Source code patterns, AST structure, declared CSS values | Babel parser, PostCSS, regex |
+| **Runtime DOM analysis** | Real rendered colors, computed styles, focus indicators, dark mode contrast | Playwright (Chromium) |
+
+Most tools do one or the other. **ax does both in a single command.**
 
 ---
 
 ## Quick Start
 
-### As a CLI
-
-```bash
-# Install from local clone
-git clone https://github.pie.apple.com/s-agasti/ax-mcp.git
-cd ax-mcp && npm install && npm run build && npm install -g .
-
-# Audit any project (generates HTML report + opens in browser)
-ax audit /path/to/your/project --format html
-
-# See all 59 rules
-ax rules
-
-# Preview auto-fixes (dry run)
-ax fix /path/to/your/project
-
-# Apply fixes
-ax fix /path/to/your/project --apply
-```
-
-### As a Claude Code Agent (Recommended)
-
-**Step 1:** Clone, build & install
+### Install
 
 ```bash
 git clone https://github.pie.apple.com/s-agasti/ax-mcp.git
@@ -67,387 +52,339 @@ npm run build
 npm install -g .
 ```
 
-**Step 2:** Run setup (installs the Claude Code agent)
+For runtime DOM analysis (optional but recommended):
+```bash
+npm install playwright
+npx playwright install chromium
+```
+
+### Run your first audit
+
+```bash
+# Scan a project and open the visual report
+ax audit /path/to/your/project --format html
+
+# Quick text summary
+ax audit .
+
+# Scan a running app (requires Playwright)
+ax audit . --url http://localhost:3000
+```
+
+### Fix issues automatically
+
+```bash
+# Preview what ax can fix (dry run)
+ax fix .
+
+# Apply the fixes
+ax fix . --apply
+```
+
+### Set up Claude Code integration
 
 ```bash
 ax setup
+# Then in Claude Code: @ax-auditor audit this project
 ```
-
-This installs the `ax-auditor` agent at `~/.claude/agents/ax-auditor.md`. If you had the old MCP server configured, setup automatically cleans those entries.
-
-**Step 3:** Restart Claude Code
-
-**Step 4:** Open any project and type:
-
-```
-@ax-auditor audit this project for accessibility
-```
-
-The agent runs the CLI automatically, generates `ax-report.html` with full visual results, and opens it in your browser. It then asks if you want to fix the issues.
-
-**Other commands you can use:**
-- *"Fix the accessibility issues"* — auto-fixes what it can
-- *"Audit just this file: src/App.tsx"* — single file audit
-- *"What AX rules do you check?"* — lists all 59 rules
-
----
-
-## Migrating from ax-mcp (v1.x)
-
-If you were using the MCP server version, run:
-
-```bash
-cd ax-mcp && git pull && npm install && npm run build && npm install -g .
-ax setup
-```
-
-`ax setup` will:
-1. Install the new agent at `~/.claude/agents/ax-auditor.md`
-2. Remove the old `ax-mcp` MCP server from `~/.claude.json`
-3. Clean old `mcp__ax-mcp__*` permissions from `settings.local.json`
-
----
-
-## HTML Report
-
-Every audit automatically generates `ax-report.html` in the project directory and opens it in your browser. The report includes:
-
-- **Overall score** with pass/fail label (Passing >=80, Needs Work 50-79, Critical <50)
-- **Scoring legend** — MUST=-10, SHOULD=-4, MAY=-1 deductions
-- **Category score bars** for all 9 categories
-- **AX Team Checkpoint Coverage** — pass/fail for all 19 QA checkpoints
-- **Top Issues table** with severity badges, rule IDs, descriptions, affected files, and counts
-- **File-by-File Report** — collapsible sections per file with every violation: line number, message, code snippet, fix suggestion, and auto-fix badge
 
 ---
 
 ## How It Works
 
-### Scanning (audit)
+### 1. Find files
 
-```
-1. DISCOVER FILES
-   fast-glob finds all .html/.htm/.jsx/.tsx/.css/.scss/.less files
-   Auto-skips: node_modules/, dist/, build/, target/, out/, .next/, .nuxt/,
-               .svelte-kit/, .git/, coverage/, vendor/, __generated__/, .cache/
-               *.test.*, *.spec.*, __tests__/, __mocks__/, test/, e2e/, cypress/
+ax scans your project for `.html`, `.htm`, `.jsx`, `.tsx`, `.css`, `.scss`, and `.less` files. It automatically skips `node_modules/`, `dist/`, `build/`, test files, and other non-source directories.
 
-2. PARALLEL SCAN (batch of 100 files)
-   All files in each batch analyzed simultaneously via Promise.all
-   Within each file, all 3 analyzers run in parallel:
+### 2. Analyze (static + runtime)
 
-   HTML/JSX Analyzer (Babel AST + regex)
-   ├── Parses JSX/TSX into AST, walks each node
-   ├── Regex patterns for plain HTML files
-   └── Checks: alt text, headings, keyboard handlers, links, forms,
-       page titles, target="_blank", landmarks, lang attribute, duplicate IDs
+Every file goes through up to **4 analyzers** in parallel:
 
-   CSS Analyzer (PostCSS AST)
-   ├── Parses CSS/SCSS into AST, walks declarations
-   ├── Resolves var() from :root and @media (prefers-color-scheme: dark)
-   └── Checks: color contrast (text + non-text), font size, font weight,
-       focus outlines, touch targets, text styling, :focus-visible,
-       prefers-reduced-motion, SVG fill/stroke contrast
+| Analyzer | What it checks | File types |
+|----------|---------------|------------|
+| **HTML/JSX** | Alt text, headings, keyboard handlers, ARIA roles, forms, links, landmarks, deprecated elements, lists, tables, media, iframes | .html .jsx .tsx |
+| **CSS** | Color contrast (declared), font sizes, focus outlines, touch targets, text styling, reduced motion, CSS variables | .css .scss .less |
+| **Component** | Duplicate aria-labels, dialog labels, tabindex misuse, fake interactivity, decorative images | .jsx .tsx |
+| **Runtime DOM** | Real rendered contrast (light + dark mode), focus indicators, scrollable region focus, computed styles | .html |
 
-   Component Analyzer (Babel AST, JSX/TSX only)
-   └── Checks: duplicate aria-labels, dialog labels, tabindex misuse,
-       interactive state (aria-selected/aria-checked), fake interactivity
-       (role="link" without handler), decorative images, ALL CAPS labels,
-       aria-hidden on interactive elements, fake headings
+The runtime analyzer launches a headless Chromium browser, renders each HTML file in both light and dark mode, and checks the actual computed styles — catching issues that static analysis misses (inherited backgrounds, CSS-in-JS, variable resolution).
 
-3. SCORE
-   Each violation costs points: MUST = -10, SHOULD = -4, MAY = -1
-   Scores calculated per-file, per-category, and overall (0-100)
+### 3. Score
 
-4. REPORT
-   HTML report generated in project directory → auto-opens in browser
-   Includes: scores, category bars, checkpoint coverage, file-by-file violations
-```
+Each violation deducts points from a 100-point baseline:
 
-### Auto-Fixing (18 rule types)
+| Severity | Deduction | Meaning |
+|----------|-----------|---------|
+| **MUST** | -10 points | Accessibility barrier. Must fix. |
+| **SHOULD** | -4 points | Strong recommendation |
+| **MAY** | -1 point | Nice to have |
 
-```
-1. Same parallel scan as above → finds all violations
-2. Filter to only auto-fixable violations (18 rule types)
-3. For each fixable violation:
-   ├── Look up the fixer function for that rule ID
-   ├── Fixer reads the original line of code
-   └── Generates a replacement line (e.g., adds alt="", removes outline:none)
-4. Sort edits bottom-up per file (so line numbers don't shift)
-5. Write all modified files to disk in one batch
-```
+Scores are calculated per-file, per-category, and overall. **Score >= 80 = passing.**
 
-**Auto-fixable:** Alt text placeholders, keyboard handlers, focus outlines, heading levels, font sizes, text styling, aria-required, target="_blank" warnings, removing fake interactivity, hiding decorative images, lang attribute
+### 4. Report
 
-### Manual Fixes (remaining violations)
+ax generates an HTML report (`ax-report.html`) that auto-opens in your browser with:
+- Overall score and pass/fail status
+- Category score bars for all 13 categories
+- AX Team 19-point QA checkpoint coverage
+- Top issues sorted by severity
+- File-by-file violations with line numbers, snippets, and fix suggestions
 
-These can't be auto-fixed because they require human decisions:
+### 5. Fix
 
-| Category | Why manual? |
-|----------|------------|
-| Touch target sizing | Needs design/layout changes |
-| Color contrast | Needs color palette decisions |
-| Landmark regions | Needs app structure decisions |
-| Focus management in modals | Needs behavior logic |
-| DOM order | Needs layout restructuring |
-| Interactive element state | Needs aria-selected/aria-current logic |
-| Content below headings | Needs content restructuring |
+ax can auto-fix **18 rule types** — things like missing alt text, keyboard handlers, heading order, focus outlines, font sizes, and more. Preview first with `ax fix .`, then apply with `ax fix . --apply`.
 
 ---
 
-## 59 Rules
+## 92 Rules Across 13 Categories
 
 ### Color & Contrast — 4 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
 | CC-001 | MUST | Normal text contrast >= 4.5:1 | |
 | CC-002 | MUST | Large text contrast >= 3:1 | |
 | CC-003 | MUST | Non-text UI element contrast >= 3:1 | |
-| CC-004 | MUST | No color-alone information conveyance | Yes |
+| CC-004 | MUST | No color-alone information conveyance | Y |
 
 ### Typography — 11 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
-| TYP-001 | MUST | No underlined non-interactive text | Yes |
-| TYP-002 | MUST | Web font-size minimum 10px | Yes |
-| TYP-003 | SHOULD | Form inputs minimum 16px font-size | Yes |
-| TYP-004 | SHOULD | Avoid font-weight below 200 | Yes |
-| TYP-005 | SHOULD | No fully justified text | Yes |
-| TYP-006 | MUST | No italicized large text blocks | Yes |
-| TYP-007 | MUST | No all-caps large text blocks | Yes |
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| TYP-001 | MUST | No underlined non-interactive text | Y |
+| TYP-002 | MUST | Web font-size minimum 10px | Y |
+| TYP-003 | SHOULD | Form inputs minimum 16px font-size | Y |
+| TYP-004 | SHOULD | Avoid font-weight below 200 | Y |
+| TYP-005 | SHOULD | No fully justified text | Y |
+| TYP-006 | MUST | No italicized large text blocks | Y |
+| TYP-007 | MUST | No all-caps large text blocks | Y |
 | TYP-008 | MUST | Line length max ~80 characters | |
 | TYP-009 | MUST | Support bold text accessibility (iOS) | |
 | TYP-010 | SHOULD | Use system text styles when possible | |
-| TYP-011 | MUST | macOS body text minimum 13pt | Yes |
+| TYP-011 | MUST | macOS body text minimum 13pt | Y |
 
 ### Keyboard & Focus — 10 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
-| KF-001 | MUST | Interactive controls keyboard reachable | Yes |
-| KF-002 | MUST | Visible focus indicator (3:1 contrast) | Yes |
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| KF-001 | MUST | Interactive controls keyboard reachable | Y |
+| KF-002 | MUST | Visible focus indicator (3:1 contrast) | Y |
 | KF-003 | SHOULD | DOM order matches visual order | |
 | KF-004 | MUST | Focus not lost during navigation | |
 | KF-005 | MUST | Focus directed to new content | |
-| KF-006 | MUST | Skip-to-content link present | Yes |
-| KF-007 | MUST | Links with target="_blank" must warn users | Yes |
-| KF-008 | MUST | Non-interactive elements must not receive focus | Yes |
+| KF-006 | MUST | Skip-to-content link present | Y |
+| KF-007 | MUST | Links with target="_blank" must warn users | Y |
+| KF-008 | MUST | Non-interactive elements must not receive focus | Y |
 | KF-010 | SHOULD | Use :focus-visible instead of :focus | |
-| KF-011 | MUST | Hidden elements must not be keyboard focusable | Yes |
+| KF-011 | MUST | Hidden elements must not be keyboard focusable | Y |
 
-### Information Architecture — 14 rules
+### Information Architecture — 18 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
 | IA-001 | MUST | Logical content order | |
 | IA-002 | SHOULD | CSS-disabled readability | |
 | IA-003 | MUST | View hierarchy ordering (iOS/macOS) | |
 | IA-004 | MUST | Information chunking | |
 | IA-005 | MUST | Related content discoverable | |
-| IA-006 | MUST | No single-orientation restriction | Yes |
+| IA-006 | MUST | No single-orientation restriction | Y |
 | IA-007 | SHOULD | Info visible, not tooltip-only | |
 | IA-008 | MUST | PDF tags logically nested | |
 | IA-009 | SHOULD | Page title must be unique and descriptive | |
 | IA-010 | SHOULD | Interactive element state programmatically conveyed | |
-| IA-011 | MUST | Non-interactive elements must not expose interactive semantics | Yes |
+| IA-011 | MUST | Non-interactive elements must not expose interactive semantics | Y |
 | IA-012 | MUST | Page must have landmark regions (main, nav) | |
-| IA-013 | MUST | Page language (lang attribute) must be defined | Yes |
+| IA-013 | MUST | Page language (lang attribute) must be defined | Y |
 | IA-014 | MUST | Elements must not have duplicate IDs | |
+| IA-015 | MUST | Document must have a valid title element | |
+| IA-016 | SHOULD | Language value must be valid BCP 47 | |
+| IA-017 | MUST | Viewport meta must not disable zoom | Y |
+| IA-018 | MUST | Meta refresh must not be used | |
 
-### Headings — 4 rules
+### Headings — 5 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
-| HD-001 | MUST | Sequential heading order | Yes |
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| HD-001 | MUST | Sequential heading order | Y |
 | HD-002 | SHOULD | Content below headings | |
-| HD-003 | SHOULD | Modal headings start at h2 | Yes |
+| HD-003 | SHOULD | Modal headings start at h2 | Y |
 | HD-004 | SHOULD | Section titles must use semantic heading elements | |
+| HD-005 | SHOULD | Page should have an h1 heading | |
 
-### Forms & Modals — 4 rules
+### Forms & Modals — 11 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
-| FM-001 | MUST | Required fields identifiable (aria-required) | Yes |
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| FM-001 | MUST | Required fields identifiable (aria-required) | Y |
 | FM-002 | MUST | Focus moves into modal on open | |
 | FM-003 | MUST | Focus returns to trigger on close | |
 | FM-004 | MUST | No focus trapping (browser toolbar accessible) | |
+| FM-005 | MUST | Form inputs must have associated labels | |
+| FM-006 | SHOULD | Form fields must not have multiple labels | |
+| FM-007 | MUST | Button elements must have accessible names | |
+| FM-008 | MUST | Select elements must have accessible names | |
+| FM-009 | MUST | Textarea elements must have accessible names | |
+| FM-010 | SHOULD | Checkbox groups must have fieldset/legend | |
+| FM-011 | SHOULD | Radio button groups must have fieldset/legend | |
 
-### Images & ARIA — 6 rules
+### Images & ARIA — 10 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
-| IM-001 | MUST | Functional images need programmatic labels | Yes |
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| IM-001 | MUST | Functional images need programmatic labels | Y |
 | IM-002 | MUST | Unique label values for repeated visuals | |
-| IM-003 | MUST | Alt text for informative images | Yes |
-| IM-004 | MUST | Decorative images must be hidden from AT | Yes |
-| IM-005 | SHOULD | Alt text and aria-label must not be in ALL CAPS | Yes |
-| IM-006 | MUST | Interactive elements must not be hidden with aria-hidden | Yes |
+| IM-003 | MUST | Alt text for informative images | Y |
+| IM-004 | MUST | Decorative images must be hidden from AT | Y |
+| IM-005 | SHOULD | Alt text and aria-label must not be in ALL CAPS | Y |
+| IM-006 | MUST | Interactive elements must not be hidden with aria-hidden | Y |
+| IM-007 | SHOULD | Image alt text must not repeat surrounding text | |
+| IM-008 | MUST | Iframes must have titles | |
+| IM-009 | MUST | Image map areas must have alt text | |
+| IM-010 | MUST | Object elements must have alt text | |
 
 ### Touch Targets — 2 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
 | TT-001 | MUST | Minimum 24x24px touch target | |
 | TT-002 | SHOULD | Recommended 44x44px touch target | |
 
 ### Responsiveness — 4 rules
 
-| ID | Severity | Rule | Auto-Fix |
-|----|----------|------|:--------:|
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
 | RS-001 | MUST | No layout break at 200% text zoom | |
 | RS-002 | MUST | No 2D scrolling on overflow | |
 | RS-003 | MUST | Content responsive at 400% zoom | |
 | RS-004 | MUST | Animations must respect prefers-reduced-motion | |
 
----
+### ARIA Validation — 6 rules
 
-## AX Team QA Checkpoint Mapping
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| AR-001 | MUST | ARIA roles must have required attributes | |
+| AR-002 | SHOULD | No deprecated ARIA roles | |
+| AR-003 | MUST | Dialog elements must have accessible names | |
+| AR-004 | SHOULD | Proper use of aria-roledescription | |
+| AR-005 | MUST | Document body must not be aria-hidden | Y |
+| AR-006 | MUST | ARIA role values must be valid | |
 
-Each checkpoint from the AX team's 19-point QA checklist is covered by one or more rules. The HTML report shows pass/fail status per checkpoint.
+### Lists & Tables — 7 rules
 
-| ID | Checkpoint | Rules |
-|----|-----------|-------|
-| QA-1 | Focus outline visibility & contrast | KF-002 |
-| QA-2 | Text color contrast (4.5:1 / 3:1) | CC-001, CC-002 |
-| QA-3 | Non-text UI element contrast (3:1) | CC-003 |
-| QA-4 | No color-alone info conveyance | CC-004 |
-| QA-5 | Responsiveness at 200% zoom | RS-001, RS-002 |
-| QA-6 | Keyboard navigation & focus order | KF-001, KF-002, KF-003, KF-004 |
-| QA-7 | Focus directed to new content | KF-005 |
-| QA-8 | Page titles unique & descriptive | IA-009 |
-| QA-9 | Touch targets sufficient size | TT-001, TT-002 |
-| T-1 | Programmatic labels & unique labels | IM-001, IM-002, IM-003 |
-| T-2 | Font-size minimum 10px | TYP-002 |
-| T-3 | No all-caps large text blocks | TYP-007 |
-| T-4 | Responsive at 400% zoom | RS-003 |
-| T-5 | Interactive element state visible | IA-010 |
-| T-6 | Heading order sequential | HD-001, HD-002 |
-| T-7 | Modal headings start at h2 | HD-003 |
-| T-8 | Modal focus management | FM-002, FM-003, FM-004 |
-| T-9 | New window warning for users | KF-007 |
-| T-10 | Required fields identifiable | FM-001 |
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| LT-001 | MUST | Lists must use proper ul/ol/li elements | |
+| LT-002 | MUST | List items must be inside a list container | |
+| LT-003 | SHOULD | Definition lists must be properly structured | |
+| LT-004 | MUST | Tables must use proper caption or aria-label | |
+| LT-005 | MUST | Table cells must be associated with headers | |
+| LT-006 | SHOULD | Table headers must have associated data cells | |
+| LT-007 | SHOULD | Scope attribute on th must be valid | |
 
----
+### Deprecated Elements — 2 rules
 
-## Scoring System
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| DP-001 | MUST | marquee element must not be used | |
+| DP-002 | MUST | blink element must not be used | Y |
 
-Scores are calculated per-file, per-category, and overall using weighted deductions:
+### Media — 2 rules
 
-| Severity | Points Deducted | Meaning |
-|----------|----------------|---------|
-| **MUST** | -10 per violation | Hard requirement. Failure = accessibility barrier |
-| **SHOULD** | -4 per violation | Strong recommendation |
-| **MAY** | -1 per violation | Optional improvement |
-
-- **File Score** = max(0, 100 - sum of deductions)
-- **Category Score** = proportional average across affected vs clean files
-- **Overall Score** = average of all file scores
-- **Score >= 80**: Passing (CLI exit code 0)
-- **Score < 80**: Failing (CLI exit code 1, suitable for CI/CD gates)
+| ID | Sev | Rule | Fix |
+|----|-----|------|:---:|
+| MD-001 | MUST | Video elements must have captions | |
+| MD-002 | MUST | Audio elements must have captions or transcripts | |
 
 ---
 
-## Architecture
+## CLI Reference
 
-```
-Your Project          Analyzers              Scoring              Report
-HTML/JSX/CSS   -->   HTML/JSX (Babel)   -->   MUST=-10    -->   HTML (auto-opens)
-                     CSS (PostCSS)            SHOULD=-4         JSON
-                     Component (AST)          MAY=-1            Text
-                                                  |
-                                          Fixers (18 rules)
-                                          Preview + Apply
-```
-
-### Project Structure
-
-```
-ax/
-├── src/
-│   ├── cli.ts                   CLI entry (audit, fix, rules, setup)
-│   ├── agent-template.ts        Claude Code agent definition
-│   ├── rules/categories/        59 rules in 9 category files
-│   ├── analyzers/
-│   │   ├── html-jsx-analyzer.ts Babel AST + regex (HTML/JSX/TSX)
-│   │   ├── css-analyzer.ts      PostCSS AST (CSS/SCSS)
-│   │   └── component-analyzer.ts Cross-cutting JSX checks
-│   ├── fixers/registry.ts       18 auto-fix functions
-│   ├── scoring/index.ts         Weighted scoring algorithm
-│   └── report/html-reporter.ts  Visual HTML report generator
-├── dist/                        Compiled JavaScript
-├── test-fixtures/               Sample files with known violations
-└── package.json
-```
-
-### File Discovery
-
-Scans: `**/*.{html,htm,jsx,tsx,css,scss,less}`
-
-Auto-excludes: `node_modules/`, `dist/`, `build/`, `target/`, `out/`, `output/`, `.next/`, `.nuxt/`, `.svelte-kit/`, `.git/`, `coverage/`, `*.min.css`, `*.min.js`, `vendor/`, `third-party/`, `public/static/`, `__generated__/`, `.cache/`, `storybook-static/`, `*.test.*`, `*.spec.*`, `__tests__/`, `__mocks__/`, `__snapshots__/`, `test/`, `tests/`, `e2e/`, `cypress/`, `playwright/`
-
----
-
-## CLI Usage
+### Audit a project
 
 ```bash
-# Full project audit (text output)
-ax audit .
-
-# HTML report (auto-opens in browser)
-ax audit . --format html
-
-# Filter by severity or category
-ax audit . --severity MUST --category typography
-
-# JSON output
-ax audit . --format json
-
-# Single file audit
-ax audit-file ./src/components/Header.tsx
-
-# Preview auto-fixes (dry run)
-ax fix .
-
-# Apply fixes
-ax fix . --apply
-
-# Fix specific rules only
-ax fix . --apply --rules CC-004,KF-002
-
-# List all rules
-ax rules
-ax rules --category keyboard-focus
-ax rules --severity MUST
-
-# Install Claude Code agent
-ax setup
-
-# Update to latest version (pulls, rebuilds, reinstalls)
-ax update
+ax audit [path] [options]
 ```
 
-### Exit Codes
+| Flag | Description |
+|------|-------------|
+| `--format text\|json\|html` | Output format (default: text). HTML auto-opens in browser |
+| `--severity MUST\|SHOULD\|MAY` | Show only violations at or above this severity |
+| `--category <name>` | Filter by category (e.g. `typography`, `aria`, `lists-tables`) |
+| `--max-files <n>` | Maximum files to scan (default: 500) |
+| `--url <url>` | Also scan a live URL (e.g. `http://localhost:3000`) |
+| `--no-runtime` | Skip Playwright browser analysis (faster, static-only) |
+| `--color-scheme light\|dark` | Test only one color scheme (default: both) |
+
+### Audit a single file
+
+```bash
+ax audit-file <file>
+```
+
+### Fix violations
+
+```bash
+ax fix [path] [options]
+```
+
+| Flag | Description |
+|------|-------------|
+| `--apply` | Apply fixes to files (default is dry-run preview) |
+| `--rules <ids>` | Only fix specific rules (comma-separated, e.g. `KF-002,TYP-002`) |
+
+### List rules
+
+```bash
+ax rules [options]
+```
+
+| Flag | Description |
+|------|-------------|
+| `--category <name>` | Filter by category |
+| `--severity <level>` | Filter by severity |
+
+### Other commands
+
+```bash
+ax setup     # Install the Claude Code agent
+ax update    # Pull latest, rebuild, and reinstall globally
+```
+
+### Exit codes
 
 | Code | Meaning |
 |------|---------|
 | `0` | Score >= 80 (passing) |
-| `1` | Score < 80 (failing) |
+| `1` | Score < 80 (failing) — use in CI/CD gates |
 
 ---
 
 ## Claude Code Agent
 
-The `ax-auditor` agent is installed at `~/.claude/agents/ax-auditor.md` via `ax setup`. It:
+`ax setup` installs the **ax-auditor** agent at `~/.claude/agents/ax-auditor.md`. It lets you audit and fix projects conversationally.
 
-- Runs `ax audit` and `ax fix` via Bash
-- Interprets results and explains violations in plain language
-- Shows the HTML report in the browser
-- Guides auto-fix decisions (preview before apply)
-- Re-audits after fixes to show score improvements
+### Usage
 
-Invoke it with `@ax-auditor` from any Claude Code session.
+In any Claude Code session:
+
+```
+@ax-auditor audit this project for accessibility
+```
+
+The agent will:
+1. Run `ax audit` and generate the HTML report
+2. Summarize the score and highlight critical issues
+3. Offer to preview and apply auto-fixes
+4. Re-audit after fixes to show improvement
+
+### Example prompts
+
+- *"Audit this project for accessibility"*
+- *"Fix the accessibility issues"*
+- *"Audit just src/components/Header.tsx"*
+- *"Scan http://localhost:3000 for contrast issues"*
+- *"What accessibility rules do you check?"*
+- *"Show me only MUST violations"*
 
 ---
 
@@ -481,6 +418,105 @@ Invoke it with `@ax-auditor` from any Claude Code session.
 
 ---
 
+## Architecture
+
+```
+Your Project             Analyzers                    Scoring           Output
+                    ┌─ HTML/JSX (Babel AST)  ─┐
+HTML/JSX/CSS ──────>├─ CSS (PostCSS AST)      ├──>  MUST = -10  ──>  HTML Report
+                    ├─ Component (JSX checks) │     SHOULD = -4      JSON
+                    └─ Runtime DOM (Playwright)┘     MAY = -1         Text
+                         Light + Dark mode               │
+                                                    Fixers (18 rules)
+                                                    Preview + Apply
+```
+
+### Project structure
+
+```
+ax/
+├── src/
+│   ├── cli.ts                        CLI entry point
+│   ├── agent-template.ts             Claude Code agent definition
+│   ├── analyzers/
+│   │   ├── html-jsx-analyzer.ts      Static: Babel AST + regex
+│   │   ├── css-analyzer.ts           Static: PostCSS AST
+│   │   ├── component-analyzer.ts     Static: JSX cross-checks
+│   │   └── runtime/
+│   │       ├── runtime-dom-analyzer.ts   Playwright orchestrator
+│   │       ├── browser-manager.ts        Browser lifecycle (light/dark)
+│   │       ├── page-analyzer.ts          Per-page check runner
+│   │       └── checks/
+│   │           └── contrast-runtime.ts   Real computed contrast
+│   ├── rules/categories/             92 rules in 13 category files
+│   ├── fixers/registry.ts            18 auto-fix functions
+│   ├── scoring/index.ts              Weighted scoring algorithm
+│   └── report/html-reporter.ts       Visual HTML report generator
+├── dist/                             Compiled output
+└── package.json
+```
+
+---
+
+## AX Team QA Checkpoint Mapping
+
+The HTML report shows pass/fail for each of the AX team's 19 QA checkpoints:
+
+| ID | Checkpoint | Rules |
+|----|-----------|-------|
+| QA-1 | Focus outline visibility & contrast | KF-002 |
+| QA-2 | Text color contrast (4.5:1 / 3:1) | CC-001, CC-002 |
+| QA-3 | Non-text UI element contrast (3:1) | CC-003 |
+| QA-4 | No color-alone info conveyance | CC-004 |
+| QA-5 | Responsiveness at 200% zoom | RS-001, RS-002 |
+| QA-6 | Keyboard navigation & focus order | KF-001, KF-002, KF-003, KF-004 |
+| QA-7 | Focus directed to new content | KF-005 |
+| QA-8 | Page titles unique & descriptive | IA-009 |
+| QA-9 | Touch targets sufficient size | TT-001, TT-002 |
+| T-1 | Programmatic labels & unique labels | IM-001, IM-002, IM-003 |
+| T-2 | Font-size minimum 10px | TYP-002 |
+| T-3 | No all-caps large text blocks | TYP-007 |
+| T-4 | Responsive at 400% zoom | RS-003 |
+| T-5 | Interactive element state visible | IA-010 |
+| T-6 | Heading order sequential | HD-001, HD-002 |
+| T-7 | Modal headings start at h2 | HD-003 |
+| T-8 | Modal focus management | FM-002, FM-003, FM-004 |
+| T-9 | New window warning for users | KF-007 |
+| T-10 | Required fields identifiable | FM-001 |
+
+---
+
+## Tech Stack
+
+| Component | Technology |
+|-----------|-----------|
+| Runtime | Node.js 18+ |
+| Language | TypeScript 5+ |
+| JSX Parser | @babel/parser + @babel/traverse |
+| CSS Parser | PostCSS |
+| Browser Testing | Playwright (Chromium, optional) |
+| File Discovery | fast-glob |
+| CLI | Commander |
+| Color Math | Built-in WCAG luminance calculator |
+
+---
+
+## Migrating from v1.x (MCP server)
+
+If you were using the MCP server version:
+
+```bash
+cd ax-mcp && git pull && npm install && npm run build && npm install -g .
+ax setup
+```
+
+`ax setup` automatically:
+1. Installs the new agent at `~/.claude/agents/ax-auditor.md`
+2. Removes the old MCP server config from `~/.claude.json`
+3. Cleans old `mcp__ax-mcp__*` permissions
+
+---
+
 ## Standards Reference
 
 | Standard | URL |
@@ -494,34 +530,20 @@ Invoke it with `@ax-auditor` from any Claude Code session.
 
 ## Roadmap
 
-- [x] 59 rules across 9 categories
+- [x] 92 rules across 13 categories
 - [x] 18 auto-fixable rules
+- [x] Runtime DOM analysis (Playwright, light + dark mode)
 - [x] CLI + Claude Code agent
-- [x] HTML report with auto-open in browser
-- [x] AX team checkpoint coverage section
-- [x] `ax setup` for zero-config Claude Code integration
-- [x] Parallel file scanning (batch 100, parallel analyzers)
-- [x] Build/target directory exclusions
+- [x] HTML report with browser auto-open
+- [x] AX team 19-point QA checkpoint coverage
+- [x] ARIA validation, form labels, table semantics
+- [x] Deprecated element detection (marquee, blink)
+- [x] Media caption checks (video, audio)
+- [x] Parallel file scanning with batch processing
 - [x] CSS variable resolution for dark mode contrast
-- [x] SVG icon/border contrast detection (CC-003)
 - [ ] Vue & Angular template support
 - [ ] SwiftUI accessibility checks
 - [ ] CI/CD GitHub Action integration
-
----
-
-## Tech Stack
-
-| Component | Technology |
-|-----------|-----------|
-| Runtime | Node.js 18+ |
-| Language | TypeScript 5+ |
-| JSX Parser | @babel/parser |
-| CSS Parser | PostCSS |
-| File Discovery | fast-glob |
-| CLI Framework | Commander |
-| Color Math | Built-in WCAG luminance calculator |
-| AST Walking | Custom walker (zero dependencies) |
 
 ---
 
