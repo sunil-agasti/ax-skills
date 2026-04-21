@@ -2,7 +2,7 @@
 import { Command } from 'commander';
 import { resolve, join } from 'path';
 import { discoverFiles, readFileContent } from './utils/file-discovery.js';
-import { getFileType, getAnalyzersForFileType } from './analyzers/registry.js';
+import { getFileType, getAnalyzersForFileType, getRuntimeAnalyzer } from './analyzers/registry.js';
 import { calculateProjectScore, calculateFileScore, calculateCategoryScores } from './scoring/index.js';
 import { getFixer, hasFixerFor } from './fixers/registry.js';
 import { getAllRules, getRulesByCategory, getRulesBySeverity } from './rules/index.js';
@@ -27,15 +27,22 @@ program
   .option('--category <cat>', 'Filter by category')
   .option('--format <fmt>', 'Output format: text, json, or html', 'text')
   .option('--max-files <n>', 'Maximum files to analyze', '500')
+  .option('--url <url>', 'Also scan a running app URL (http/https)')
+  .option('--no-runtime', 'Skip Playwright runtime DOM analysis')
+  .option('--color-scheme <mode>', 'Test only light or dark (default: both)')
   .action(async (path: string | undefined, opts) => {
     const projectPath = resolve(path ?? '.');
     console.log(`Auditing ${projectPath}...\n`);
 
     const files = await discoverFiles(projectPath, undefined, undefined, parseInt(opts.maxFiles));
-    if (files.length === 0) {
+    if (files.length === 0 && !opts.url) {
       console.log('No analyzable files found.');
       return;
     }
+
+    // If --no-runtime, temporarily disable runtime analyzer
+    const runtimeAnalyzer = getRuntimeAnalyzer();
+    const skipRuntime = opts.runtime === false;
 
     const allViolations: Violation[] = [];
     let filesAnalyzed = 0;
@@ -47,7 +54,10 @@ program
       const fileType = getFileType(filePath);
       if (!fileType) continue;
 
-      const analyzers = getAnalyzersForFileType(fileType);
+      let analyzers = getAnalyzersForFileType(fileType);
+      if (skipRuntime) {
+        analyzers = analyzers.filter((a) => a.name !== 'runtime-dom-analyzer');
+      }
       const ctx: AnalyzerContext = { filePath, fileContent: content, fileType };
 
       for (const analyzer of analyzers) {
@@ -58,6 +68,22 @@ program
       }
       filesAnalyzed++;
     }
+
+    // URL-based audit (runtime only)
+    if (opts.url && !skipRuntime) {
+      console.log(`Scanning URL: ${opts.url}...\n`);
+      try {
+        const ctx: AnalyzerContext = { filePath: opts.url, fileContent: '', fileType: 'html', url: opts.url };
+        const result = await runtimeAnalyzer.analyze(ctx);
+        allViolations.push(...result.violations);
+        filesAnalyzed++;
+      } catch (e) {
+        console.error(`Failed to scan URL: ${e instanceof Error ? e.message : e}`);
+      }
+    }
+
+    // Shutdown browser after all analysis
+    await runtimeAnalyzer.shutdown();
 
     // Apply filters
     let filtered = allViolations;
@@ -71,6 +97,7 @@ program
         'color-contrast': 'CC', typography: 'TYP', 'information-architecture': 'IA',
         'keyboard-focus': 'KF', 'touch-targets': 'TT', headings: 'HD',
         'forms-modals': 'FM', 'images-aria': 'IM', responsiveness: 'RS',
+        aria: 'AR', 'lists-tables': 'LT', deprecated: 'DP', media: 'MD',
       };
       const prefix = prefixMap[opts.category];
       if (prefix) filtered = filtered.filter((v) => v.ruleId.startsWith(prefix));

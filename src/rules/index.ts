@@ -8,6 +8,10 @@ import { headingRules } from './categories/headings.js';
 import { formsModalsRules } from './categories/forms-modals.js';
 import { imagesAriaRules } from './categories/images-aria.js';
 import { responsivenessRules } from './categories/responsiveness.js';
+import { ariaRules } from './categories/aria.js';
+import { listsTablesRules } from './categories/lists-tables.js';
+import { deprecatedRules } from './categories/deprecated.js';
+import { mediaRules } from './categories/media.js';
 
 const ALL_RULES: Rule[] = [
   ...colorContrastRules,
@@ -19,6 +23,10 @@ const ALL_RULES: Rule[] = [
   ...formsModalsRules,
   ...imagesAriaRules,
   ...responsivenessRules,
+  ...ariaRules,
+  ...listsTablesRules,
+  ...deprecatedRules,
+  ...mediaRules,
 ];
 
 export function getAllRules(): Rule[] {

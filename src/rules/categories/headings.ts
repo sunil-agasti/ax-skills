@@ -50,4 +50,17 @@ export const headingRules: Rule[] = [
     automatable: true,
     autoFixable: false,
   },
+  {
+    id: 'HD-005',
+    category: 'headings',
+    severity: 'SHOULD',
+    standard: ['WCAG-2.1', 'WCAG-2.2'],
+    title: 'Page should have an h1 heading',
+    description:
+      'Every page should have at least one h1 heading to identify the main content. Screen reader users use h1 as a primary navigation landmark.',
+    wcagCriteria: '2.4.6',
+    applicableTo: ['html', 'jsx', 'tsx'],
+    automatable: true,
+    autoFixable: false,
+  },
 ];

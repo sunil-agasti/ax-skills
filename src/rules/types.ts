@@ -9,7 +9,11 @@ export type RuleCategory =
   | 'headings'
   | 'forms-modals'
   | 'images-aria'
-  | 'responsiveness';
+  | 'responsiveness'
+  | 'aria'
+  | 'lists-tables'
+  | 'deprecated'
+  | 'media';
 
 export type Standard = 'WCAG-2.1' | 'WCAG-2.2' | 'AA+-v4.1.1' | 'Apple-HIG';
 
