@@ -104,6 +104,107 @@
   <li><strong>Zero-config setup:</strong> <code>ax setup</code> installs Playwright, Chromium, and the Claude Code agent automatically</li>
 </ul>
 
+<!-- COMPARISON WITH OTHER TOOLS -->
+<h2 class="section-break">How ax Compares to axe-core</h2>
+
+<p><a href="https://github.com/dequelabs/axe-core">axe-core</a> by Deque is the industry-standard accessibility testing library. Here's how ax is different — and where each tool excels.</p>
+
+<table>
+  <tr><th>Capability</th><th>axe-core (Deque)</th><th>ax</th></tr>
+  <tr>
+    <td><strong>Analysis approach</strong></td>
+    <td>Runtime DOM only — injected into a running browser</td>
+    <td>Both static source analysis AND runtime DOM analysis</td>
+  </tr>
+  <tr>
+    <td><strong>Rules</strong></td>
+    <td>~90 rules (WCAG)</td>
+    <td>92 rules (WCAG + Apple AA+ + Apple HIG)</td>
+  </tr>
+  <tr>
+    <td><strong>Auto-fix</strong></td>
+    <td>Reports only — no auto-fix</td>
+    <td><span class="badge badge-fix">18 auto-fixable rules</span></td>
+  </tr>
+  <tr>
+    <td><strong>Dark mode testing</strong></td>
+    <td>Manual — must configure test runner</td>
+    <td>Automatic — tests both light &amp; dark mode by default</td>
+  </tr>
+  <tr>
+    <td><strong>CI/CD integration</strong></td>
+    <td>Requires test framework (Cypress, Playwright, Jest)</td>
+    <td><span class="badge badge-fix">Git pre-push hook</span> — blocks push if score &lt; 80</td>
+  </tr>
+  <tr>
+    <td><strong>AI agent</strong></td>
+    <td>No</td>
+    <td><span class="badge badge-fix">Claude Code agent</span> — conversational audit &amp; fix</td>
+  </tr>
+  <tr>
+    <td><strong>Apple platform rules</strong></td>
+    <td>No — WCAG only</td>
+    <td>AA+ Standard v4.1.1, Apple HIG (Dynamic Type, touch targets, system styles)</td>
+  </tr>
+  <tr>
+    <td><strong>Source-level linting</strong></td>
+    <td>No — requires a rendered page</td>
+    <td>Catches issues in JSX/CSS before rendering (AST-level)</td>
+  </tr>
+  <tr>
+    <td><strong>Rendered contrast</strong></td>
+    <td>Yes — computed styles on rendered DOM</td>
+    <td>Yes — Playwright with getComputedStyle + ancestor chain</td>
+  </tr>
+  <tr>
+    <td><strong>Visual report</strong></td>
+    <td>JSON output — needs separate viewer</td>
+    <td>HTML report auto-opens in browser with scores, category bars, QA checkpoints</td>
+  </tr>
+  <tr>
+    <td><strong>Setup effort</strong></td>
+    <td>Integrate into test framework, write test cases</td>
+    <td>One command: <code>ax setup</code></td>
+  </tr>
+  <tr>
+    <td><strong>ARIA validation</strong></td>
+    <td>Comprehensive</td>
+    <td>6 rules (required attrs, valid roles, deprecated roles, dialog names)</td>
+  </tr>
+  <tr>
+    <td><strong>Tables &amp; Lists</strong></td>
+    <td>Comprehensive</td>
+    <td>7 rules (structure, captions, headers, scope)</td>
+  </tr>
+  <tr>
+    <td><strong>Maturity</strong></td>
+    <td>10+ years, industry standard</td>
+    <td><span class="badge badge-new">NEW</span> — built 2026</td>
+  </tr>
+</table>
+
+<div class="highlight">
+  <strong>Bottom line:</strong> axe-core is the gold standard for runtime DOM testing. ax adds what axe-core doesn't have: <strong>static source linting</strong>, <strong>auto-fix</strong>, <strong>dark mode testing</strong>, <strong>Apple platform rules</strong>, <strong>git pre-push gating</strong>, and a <strong>Claude Code AI agent</strong>. They're complementary — use both for maximum coverage.
+</div>
+
+<h3>Unique to ax</h3>
+<div class="two-col">
+  <div class="card">
+    <h4 style="margin-top:0;">Git Pre-Push Hook</h4>
+    <p><code>ax setup</code> installs a git hook that automatically audits before every push. Score below 80 = push blocked. No test framework or CI config needed.</p>
+    <pre>$ git push origin main
+  Running ax accessibility check...
+  Score: 65/100 — Push blocked.
+  To fix: ax fix . --apply</pre>
+  </div>
+  <div class="card">
+    <h4 style="margin-top:0;">Claude Code Agent</h4>
+    <p>Natural language accessibility auditing: <em>"audit this project"</em>, <em>"fix the issues"</em>, <em>"scan localhost:3000 for contrast"</em>. The agent runs the CLI, explains violations, and applies fixes conversationally.</p>
+    <pre>@ax-auditor audit this project
+@ax-auditor fix the MUST violations</pre>
+  </div>
+</div>
+
 <!-- ARCHITECTURE -->
 <h2 class="section-break">Architecture</h2>
 
@@ -437,8 +538,9 @@ ax fix /path/to/project --apply</pre>
   <tr><td><code>ax audit-file &lt;file&gt;</code></td><td>Single file audit with per-category breakdown</td></tr>
   <tr><td><code>ax fix [path]</code></td><td>Preview auto-fixes (add --apply to write changes)</td></tr>
   <tr><td><code>ax rules</code></td><td>List all 92 rules with severity and auto-fix status</td></tr>
-  <tr><td><code>ax setup</code></td><td>Install Playwright, Chromium, and Claude Code agent</td></tr>
+  <tr><td><code>ax setup</code></td><td>Install Playwright, Chromium, Claude Code agent, and git pre-push hook</td></tr>
   <tr><td><code>ax update</code></td><td>Pull latest changes from git, rebuild, and reinstall globally</td></tr>
+  <tr><td><code>ax hook</code></td><td>Install/remove pre-push hook (--remove to uninstall)</td></tr>
 </table>
 
 <!-- HTML REPORT -->
