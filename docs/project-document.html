@@ -253,6 +253,39 @@ ax fix /path/to/project --apply</pre>
   </div>
 </div>
 
+<h3>Analysis Modes &amp; Speed</h3>
+<table>
+  <tr><th>Command</th><th>Speed</th><th>What it catches</th><th>Best for</th></tr>
+  <tr>
+    <td><code>ax audit .</code></td>
+    <td>~2-3s per HTML file</td>
+    <td>Everything — static + real rendered contrast in light &amp; dark mode</td>
+    <td>Full audits, PR reviews</td>
+  </tr>
+  <tr>
+    <td><code>ax audit . --no-runtime</code></td>
+    <td>Milliseconds</td>
+    <td>Source patterns, declared CSS — misses inherited backgrounds, CSS-in-JS, real dark mode contrast</td>
+    <td>Quick checks while coding</td>
+  </tr>
+  <tr>
+    <td><code>ax audit . --url http://...</code></td>
+    <td>~3-5s per URL</td>
+    <td>Full rendered page including JS-generated content, live contrast</td>
+    <td>Testing running apps</td>
+  </tr>
+</table>
+
+<h4>Color Contrast: Static vs Runtime</h4>
+<table>
+  <tr><th>What</th><th>Static (<code>--no-runtime</code>)</th><th>Runtime (default)</th></tr>
+  <tr><td>Declared CSS colors (<code>color: #666</code>)</td><td>Checked</td><td>Checked</td></tr>
+  <tr><td>CSS variables (<code>var(--text)</code>)</td><td>Resolves from <code>:root</code> only</td><td>Real computed value</td></tr>
+  <tr><td>Inherited backgrounds (parent sets bg)</td><td style="color:#ef4444;">Missed</td><td style="color:#10b981;">Caught</td></tr>
+  <tr><td>Dark mode (<code>prefers-color-scheme</code>)</td><td>Checks declared vars</td><td style="color:#10b981;">Tests real rendering in both modes</td></tr>
+  <tr><td>CSS-in-JS / styled-components</td><td style="color:#ef4444;">Missed</td><td style="color:#10b981;">Caught</td></tr>
+</table>
+
 <h3>Project Structure</h3>
 <pre>src/
 ├── cli.ts                  CLI entry (audit, fix, rules, setup)

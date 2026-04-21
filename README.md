@@ -38,6 +38,24 @@ Works as a **standalone CLI** or a **Claude Code agent**.
 
 Most tools do one or the other. **ax does both in a single command.**
 
+### When to use each mode
+
+| Command | Speed | What it catches | Best for |
+|---------|-------|----------------|----------|
+| `ax audit .` | ~2-3s per HTML file | Everything — static + real rendered contrast in light & dark mode | Full audits, PR reviews |
+| `ax audit . --no-runtime` | Milliseconds | Source patterns, declared CSS — misses inherited backgrounds, CSS-in-JS, real dark mode contrast | Quick checks while coding |
+| `ax audit . --url http://localhost:3000` | ~3-5s per URL | Full rendered page including JS-generated content, live contrast | Testing running apps |
+
+**For color contrast specifically:**
+
+| What | Static (`--no-runtime`) | Runtime (default) |
+|------|------------------------|-------------------|
+| Declared CSS colors (`color: #666`) | Checked | Checked |
+| CSS variables (`var(--text)`) | Resolves from `:root` only | Real computed value |
+| Inherited backgrounds (parent sets bg) | Missed | Caught |
+| Dark mode (`prefers-color-scheme`) | Checks declared vars | Tests real rendering in both modes |
+| CSS-in-JS / styled-components | Missed | Caught |
+
 ---
 
 ## Quick Start
