@@ -352,8 +352,9 @@ ax rules [options]
 ### Other commands
 
 ```bash
-ax setup     # Install Playwright, Chromium, and Claude Code agent
+ax setup     # Install Playwright, Chromium, Claude Code agent, and git pre-push hook
 ax update    # Pull latest, rebuild, and reinstall globally
+ax hook      # Install pre-push hook in current project (also done by ax setup)
 ```
 
 ### Exit codes
@@ -391,6 +392,35 @@ The agent will:
 - *"Scan http://localhost:3000 for contrast issues"*
 - *"What accessibility rules do you check?"*
 - *"Show me only MUST violations"*
+
+---
+
+## Git Pre-Push Hook
+
+`ax setup` (or `ax hook`) installs a git pre-push hook that runs a fast static accessibility audit before every push. If the score is below 80, the push is blocked.
+
+```
+$ git push origin main
+
+  Running ax accessibility check...
+
+  AX Audit Report
+  ===============
+  Overall Score: 65/100
+  ...
+
+  Accessibility score below 80. Push blocked.
+
+  To fix automatically:  ax fix . --apply
+  To see HTML report:    ax audit . --format html
+  To skip this check:    git push --no-verify
+```
+
+| Command | What it does |
+|---------|-------------|
+| `ax hook` | Install the pre-push hook in the current project |
+| `ax hook --remove` | Remove the pre-push hook |
+| `git push --no-verify` | Push once without the check |
 
 ---
 

@@ -442,12 +442,57 @@ program
       }
     } catch { /* skip */ }
 
+    // 6. Install git pre-push hook in current directory (if it's a git repo)
+    console.log('  6. Installing git pre-push accessibility hook...');
+    try {
+      const gitDir = resolve('.git');
+      await access(gitDir);
+      const hooksDir = join(gitDir, 'hooks');
+      await mkdir(hooksDir, { recursive: true });
+      const hookPath = join(hooksDir, 'pre-push');
+      const hookScript = `#!/bin/sh
+# ax accessibility check — installed by 'ax setup'
+# Runs a fast static audit before every push.
+# Skip with: git push --no-verify
+
+echo ""
+echo "  Running ax accessibility check..."
+echo ""
+
+# Run static-only audit (fast, no browser)
+ax audit . --no-runtime --format text 2>&1
+EXIT_CODE=$?
+
+if [ $EXIT_CODE -ne 0 ]; then
+  echo ""
+  echo "  ❌ Accessibility score below 80. Push blocked."
+  echo ""
+  echo "  To fix automatically:  ax fix . --apply"
+  echo "  To see HTML report:    ax audit . --format html"
+  echo "  To skip this check:    git push --no-verify"
+  echo ""
+  exit 1
+fi
+
+echo ""
+echo "  ✅ Accessibility check passed."
+echo ""
+exit 0
+`;
+      await writeF(hookPath, hookScript, { mode: 0o755 });
+      console.log(`     Pre-push hook installed at ${hookPath}\n`);
+    } catch {
+      console.log('     Not a git repository — skipping pre-push hook.');
+      console.log('     Run "ax hook" inside a git project to install it later.\n');
+    }
+
     console.log(`
   Setup complete!
 
   What was installed:
     - Playwright + Chromium (for runtime DOM analysis)
     - ax-auditor agent (for Claude Code integration)
+    - Git pre-push hook (blocks push if AX score < 80)
 
   Usage:
     CLI:          ax audit /path/to/project --format html
@@ -455,6 +500,71 @@ program
     Live app:     ax audit . --url http://localhost:3000
     Fast mode:    ax audit . --no-runtime
 `);
+  });
+
+// --- ax hook ---
+program
+  .command('hook')
+  .description('Install git pre-push hook for accessibility checks in the current project')
+  .option('--remove', 'Remove the pre-push hook')
+  .action(async (opts) => {
+    const { writeFile: writeF, unlink, access, mkdir } = await import('fs/promises');
+
+    const gitDir = resolve('.git');
+    try {
+      await access(gitDir);
+    } catch {
+      console.error('Not a git repository. Run this from a project with a .git directory.');
+      process.exit(1);
+    }
+
+    const hooksDir = join(gitDir, 'hooks');
+    const hookPath = join(hooksDir, 'pre-push');
+
+    if (opts.remove) {
+      try {
+        await unlink(hookPath);
+        console.log(`Removed pre-push hook from ${hookPath}`);
+      } catch {
+        console.log('No pre-push hook found.');
+      }
+      return;
+    }
+
+    await mkdir(hooksDir, { recursive: true });
+    const hookScript = `#!/bin/sh
+# ax accessibility check — installed by 'ax hook'
+# Runs a fast static audit before every push.
+# Skip with: git push --no-verify
+
+echo ""
+echo "  Running ax accessibility check..."
+echo ""
+
+ax audit . --no-runtime --format text 2>&1
+EXIT_CODE=$?
+
+if [ $EXIT_CODE -ne 0 ]; then
+  echo ""
+  echo "  Accessibility score below 80. Push blocked."
+  echo ""
+  echo "  To fix automatically:  ax fix . --apply"
+  echo "  To see HTML report:    ax audit . --format html"
+  echo "  To skip this check:    git push --no-verify"
+  echo ""
+  exit 1
+fi
+
+echo ""
+echo "  Accessibility check passed."
+echo ""
+exit 0
+`;
+    await writeF(hookPath, hookScript, { mode: 0o755 });
+    console.log(`Pre-push hook installed at ${hookPath}`);
+    console.log('Every push will run a fast accessibility audit (score must be >= 80).');
+    console.log('Skip with: git push --no-verify');
+    console.log('Remove with: ax hook --remove');
   });
 
 program.parse(process.argv);
