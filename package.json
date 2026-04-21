@@ -32,7 +32,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/sunilkumaragasti/ax-mcp.git"
+    "url": "https://github.com/sunilkumaragasti/ax-skills.git"
   },
   "engines": {
     "node": ">=18"

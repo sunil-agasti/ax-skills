@@ -63,8 +63,8 @@ Most tools do one or the other. **ax does both in a single command.**
 ### Install
 
 ```bash
-git clone https://github.pie.apple.com/s-agasti/ax-mcp.git
-cd ax-mcp
+git clone https://github.pie.apple.com/s-agasti/ax-skills.git
+cd ax-skills
 npm install
 npm run build
 npm install -g .
@@ -593,7 +593,7 @@ The HTML report shows pass/fail for each of the AX team's 19 QA checkpoints:
 If you were using the MCP server version:
 
 ```bash
-cd ax-mcp && git pull && npm install && npm run build && npm install -g .
+cd ax-skills && git pull && npm install && npm run build && npm install -g .
 ax setup
 ```
 
