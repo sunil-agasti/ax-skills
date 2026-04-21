@@ -42,6 +42,25 @@ function componentName(filePath: string): string {
   return name;
 }
 
+function shortFilePath(filePath: string, projectPath: string): string {
+  const rel = relative(projectPath, filePath) || filePath;
+  // Show last 2-3 path segments for context
+  const parts = rel.split('/');
+  if (parts.length <= 3) return rel;
+  return '.../' + parts.slice(-3).join('/');
+}
+
+function fileTypeBadge(filePath: string): string {
+  const ext = filePath.split('.').pop()?.toLowerCase() ?? '';
+  const colors: Record<string, string> = {
+    tsx: '#3178C6', jsx: '#f7df1e', ts: '#3178C6', js: '#f7df1e',
+    css: '#264de4', scss: '#cd6799', less: '#1d365d',
+    html: '#e34c26', htm: '#e34c26',
+  };
+  const bg = colors[ext] ?? '#6b7280';
+  return `<span style="display:inline-block;padding:1px 6px;border-radius:3px;background:${bg};color:#fff;font-size:11px;font-weight:600;">.${ext}</span>`;
+}
+
 export function generateHtmlReport(
   score: ProjectScore,
   violations: Violation[],
@@ -129,7 +148,10 @@ export function generateHtmlReport(
         (issue) => {
           const files = ruleFiles.get(issue.ruleId) ?? new Set();
           const fileList = [...files]
-            .map((f) => `<div style="font-family:monospace;font-size:12px;color:#4b5563;">${esc(f)}</div>`)
+            .map((f) => {
+              const name = componentName(f);
+              return `<div style="margin-bottom:2px;"><span style="font-weight:600;color:#111827;font-size:13px;">${esc(name)}</span> <span style="font-family:monospace;font-size:11px;color:#9ca3af;">${esc(f)}</span></div>`;
+            })
             .join('');
           return `
       <tr style="border-bottom:1px solid #f3f4f6;">
@@ -166,9 +188,10 @@ export function generateHtmlReport(
   // --- File-by-File Report ---
   const fileEntries = score.fileScores.map((fs) => {
     const name = componentName(fs.filePath);
-    const shortPath = relative(projectPath, fs.filePath) || fs.filePath;
+    const shortPath = shortFilePath(fs.filePath, projectPath);
     const fileViolations = violationsByFile.get(fs.filePath) ?? [];
     const fColor = scoreColor(fs.score);
+    const typeBadge = fileTypeBadge(fs.filePath);
 
     const violationRows = fileViolations
       .sort((a, b) => a.line - b.line)
@@ -195,8 +218,9 @@ export function generateHtmlReport(
         <summary style="padding:16px 24px;cursor:pointer;display:flex;align-items:center;gap:12px;list-style:none;">
           <span style="font-size:14px;font-weight:700;color:${fColor};min-width:40px;">${fs.score}</span>
           <span style="flex:1;">
-            <span style="font-weight:600;color:#111827;">${esc(name)}</span>
-            <span style="color:#9ca3af;font-size:13px;margin-left:8px;">${esc(shortPath)}</span>
+            ${typeBadge}
+            <span style="font-weight:700;font-size:15px;color:#111827;margin-left:6px;">${esc(name)}</span>
+            <span style="color:#9ca3af;font-size:12px;margin-left:8px;">${esc(shortPath)}</span>
           </span>
           <span style="color:#6b7280;font-size:13px;">
             ${fs.mustViolations ? `<span style="color:#ef4444;">${fs.mustViolations} MUST</span> ` : ''}
