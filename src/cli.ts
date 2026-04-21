@@ -352,21 +352,59 @@ program
 // --- ax setup ---
 program
   .command('setup')
-  .description('Install the ax-auditor agent for Claude Code')
+  .description('Install the ax-auditor agent for Claude Code and required dependencies')
   .action(async () => {
     const { readFile, writeFile: writeF, mkdir, access } = await import('fs/promises');
     const { homedir } = await import('os');
+    const { execSync } = await import('child_process');
     const { getAgentMarkdown } = await import('./agent-template.js');
 
     const home = homedir();
     const agentsDir = join(home, '.claude', 'agents');
     const agentPath = join(agentsDir, 'ax-auditor.md');
 
-    // 1. Create agents directory and write agent file
+    console.log('  ax setup — installing everything you need\n');
+
+    // 1. Install Playwright (runtime DOM analysis)
+    console.log('  1. Installing Playwright for runtime DOM analysis...');
+    try {
+      // Check if playwright is already available
+      await import('playwright');
+      console.log('     Playwright already installed.\n');
+    } catch {
+      try {
+        execSync('npm install playwright', { stdio: 'inherit' });
+        console.log('     Playwright installed.\n');
+      } catch {
+        console.log('     Could not install playwright via npm. Trying npx...');
+        try {
+          execSync('npx playwright install chromium', { stdio: 'inherit' });
+          console.log('     Playwright browsers installed.\n');
+        } catch {
+          console.log('     WARNING: Could not install Playwright automatically.');
+          console.log('     Runtime DOM analysis (contrast in light/dark mode) will be skipped.');
+          console.log('     To install manually: npm install playwright && npx playwright install chromium\n');
+        }
+      }
+    }
+
+    // 2. Install Playwright browser binaries
+    console.log('  2. Installing Chromium browser for rendering...');
+    try {
+      execSync('npx playwright install chromium', { stdio: 'inherit', timeout: 120000 });
+      console.log('     Chromium installed.\n');
+    } catch {
+      console.log('     WARNING: Could not install Chromium automatically.');
+      console.log('     Run manually: npx playwright install chromium\n');
+    }
+
+    // 3. Create agents directory and write agent file
+    console.log('  3. Installing Claude Code agent...');
     await mkdir(agentsDir, { recursive: true });
     await writeF(agentPath, getAgentMarkdown(), 'utf-8');
+    console.log(`     Agent installed at ${agentPath}\n`);
 
-    // 2. Clean old MCP config from ~/.claude.json
+    // 4. Clean old MCP config from ~/.claude.json
     const claudeJsonPath = join(home, '.claude.json');
     try {
       await access(claudeJsonPath);
@@ -375,11 +413,11 @@ program
       if (config.mcpServers?.['ax-mcp']) {
         delete config.mcpServers['ax-mcp'];
         await writeF(claudeJsonPath, JSON.stringify(config, null, 2), 'utf-8');
-        console.log('  Removed old ax-mcp MCP server from ~/.claude.json');
+        console.log('  4. Removed old ax-mcp MCP server from ~/.claude.json');
       }
     } catch { /* file doesn't exist or parse error, skip */ }
 
-    // 3. Clean old MCP config from settings.local.json
+    // 5. Clean old MCP config from settings.local.json
     const settingsPath = join(home, '.claude', 'settings.local.json');
     try {
       await access(settingsPath);
@@ -400,21 +438,22 @@ program
       }
       if (changed) {
         await writeF(settingsPath, JSON.stringify(settings, null, 2), 'utf-8');
-        console.log('  Cleaned old ax-mcp entries from settings.local.json');
+        console.log('  5. Cleaned old ax-mcp entries from settings.local.json');
       }
     } catch { /* skip */ }
 
     console.log(`
-  ax setup complete!
+  Setup complete!
 
-  Agent installed:
-    ${agentPath}
+  What was installed:
+    - Playwright + Chromium (for runtime DOM analysis)
+    - ax-auditor agent (for Claude Code integration)
 
-  Usage in Claude Code:
-    @ax-auditor audit this project for accessibility
-
-  The agent will call the ax CLI automatically.
-  Make sure 'ax' is on your PATH (npm install -g .).
+  Usage:
+    CLI:          ax audit /path/to/project --format html
+    Claude Code:  @ax-auditor audit this project for accessibility
+    Live app:     ax audit . --url http://localhost:3000
+    Fast mode:    ax audit . --no-runtime
 `);
   });
 
