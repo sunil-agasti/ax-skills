@@ -101,7 +101,7 @@
   <li><strong>Runtime DOM analysis</strong> via Playwright — tests real rendered contrast in both light mode and dark mode using a headless Chromium browser</li>
   <li><strong>Visual HTML report</strong> auto-opens in browser with scores, checkpoint coverage, and per-file details</li>
   <li><strong>Two modes:</strong> Standalone CLI for CI/CD integration, and Claude Code agent for natural language interaction</li>
-  <li><strong>Zero-config setup:</strong> <code>ax setup</code> installs the Claude Code agent automatically</li>
+  <li><strong>Zero-config setup:</strong> <code>ax setup</code> installs Playwright, Chromium, and the Claude Code agent automatically</li>
 </ul>
 
 <!-- ARCHITECTURE -->
@@ -420,7 +420,7 @@ npm install -g .</pre>
 
 <h4>Step 2: Setup (installs the Claude Code agent)</h4>
 <pre>ax setup</pre>
-<p>This installs the <code>ax-auditor</code> agent at <code>~/.claude/agents/ax-auditor.md</code>. If you had the old MCP config, it's cleaned up automatically.</p>
+<p>This installs Playwright + Chromium for runtime DOM analysis, the <code>ax-auditor</code> agent at <code>~/.claude/agents/ax-auditor.md</code>, and cleans any old MCP config.</p>
 
 <h4>Step 3: Use</h4>
 <pre># In Claude Code (any project):
@@ -437,7 +437,7 @@ ax fix /path/to/project --apply</pre>
   <tr><td><code>ax audit-file &lt;file&gt;</code></td><td>Single file audit with per-category breakdown</td></tr>
   <tr><td><code>ax fix [path]</code></td><td>Preview auto-fixes (add --apply to write changes)</td></tr>
   <tr><td><code>ax rules</code></td><td>List all 92 rules with severity and auto-fix status</td></tr>
-  <tr><td><code>ax setup</code></td><td>Install Claude Code agent</td></tr>
+  <tr><td><code>ax setup</code></td><td>Install Playwright, Chromium, and Claude Code agent</td></tr>
   <tr><td><code>ax update</code></td><td>Pull latest changes from git, rebuild, and reinstall globally</td></tr>
 </table>
 

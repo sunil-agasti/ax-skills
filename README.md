@@ -52,11 +52,16 @@ npm run build
 npm install -g .
 ```
 
-For runtime DOM analysis (optional but recommended):
+### Set up everything (Playwright + Claude Code agent)
+
 ```bash
-npm install playwright
-npx playwright install chromium
+ax setup
 ```
+
+This single command installs:
+- **Playwright** + Chromium browser (for runtime DOM analysis in light/dark mode)
+- **ax-auditor** Claude Code agent (for conversational accessibility audits)
+- Cleans any old MCP server config if you're migrating from v1.x
 
 ### Run your first audit
 
@@ -85,6 +90,7 @@ ax fix . --apply
 
 ```bash
 ax setup
+# Installs Playwright, Chromium, and the ax-auditor agent
 # Then in Claude Code: @ax-auditor audit this project
 ```
 
@@ -346,7 +352,7 @@ ax rules [options]
 ### Other commands
 
 ```bash
-ax setup     # Install the Claude Code agent
+ax setup     # Install Playwright, Chromium, and Claude Code agent
 ax update    # Pull latest, rebuild, and reinstall globally
 ```
 
@@ -361,7 +367,7 @@ ax update    # Pull latest, rebuild, and reinstall globally
 
 ## Claude Code Agent
 
-`ax setup` installs the **ax-auditor** agent at `~/.claude/agents/ax-auditor.md`. It lets you audit and fix projects conversationally.
+`ax setup` installs the **ax-auditor** agent at `~/.claude/agents/ax-auditor.md`, along with Playwright and Chromium for runtime analysis. It lets you audit and fix projects conversationally.
 
 ### Usage
 
@@ -511,9 +517,10 @@ ax setup
 ```
 
 `ax setup` automatically:
-1. Installs the new agent at `~/.claude/agents/ax-auditor.md`
-2. Removes the old MCP server config from `~/.claude.json`
-3. Cleans old `mcp__ax-mcp__*` permissions
+1. Installs Playwright + Chromium for runtime DOM analysis
+2. Installs the agent at `~/.claude/agents/ax-auditor.md`
+3. Removes the old MCP server config from `~/.claude.json`
+4. Cleans old `mcp__ax-mcp__*` permissions
 
 ---
 
