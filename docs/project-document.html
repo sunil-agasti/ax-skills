@@ -609,11 +609,21 @@ npm install
 npm run build
 npm install -g .</pre>
 
-<h4>Step 2: Setup (installs the Claude Code agent)</h4>
+<h4>Step 2: Update to latest version</h4>
+<pre>ax update</pre>
+<p>This single command pulls the latest changes from git, installs dependencies, rebuilds, and reinstalls globally. Run this anytime new changes are pushed to get the latest rules, fixes, and features.</p>
+<p>Manual alternative:</p>
+<pre>cd ax-skills
+git pull origin main
+npm install
+npm run build
+npm install -g .</pre>
+
+<h4>Step 3: Setup (installs the Claude Code agent)</h4>
 <pre>ax setup</pre>
 <p>This installs Playwright + Chromium for runtime DOM analysis, the <code>ax-auditor</code> agent at <code>~/.claude/agents/ax-auditor.md</code>, and cleans any old MCP config.</p>
 
-<h4>Step 3: Use</h4>
+<h4>Step 4: Use</h4>
 <pre># In Claude Code (any project):
 @ax-auditor audit this project for accessibility
 

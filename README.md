@@ -70,6 +70,24 @@ npm run build
 npm install -g .
 ```
 
+### Update to latest version
+
+```bash
+ax update
+```
+
+This single command pulls the latest changes from git, installs dependencies, rebuilds, and reinstalls globally. No need to remember multiple steps.
+
+If you prefer to update manually:
+
+```bash
+cd ax-skills
+git pull origin main
+npm install
+npm run build
+npm install -g .
+```
+
 ### Set up everything (Playwright + Claude Code agent)
 
 ```bash
