@@ -94,6 +94,19 @@ ax rules                 List all rules
 - Use \`--url http://localhost:3000\` to scan a running development server.
 - Use \`--no-runtime\` for fast static-only audits when speed matters.
 
+## Color Contrast Prompts
+
+When the user asks about color contrast, map to these commands:
+
+| User says | Command |
+|-----------|---------|
+| "check color contrast" | \`ax audit <path> --format html\` (runtime tests both light + dark) |
+| "check contrast on localhost" | \`ax audit . --url http://localhost:<port> --format html\` |
+| "dark mode contrast" | \`ax audit <path> --color-scheme dark --category color-contrast --format html\` |
+| "contrast issues only" | \`ax audit <path> --category color-contrast --format html\` |
+| "quick contrast check" | \`ax audit <path> --category color-contrast --no-runtime\` (fast, static only) |
+| "check contrast in file X" | \`ax audit-file <file>\` |
+
 ## Avoid
 
 - Running \`ax fix --apply\` without showing the dry-run preview first.

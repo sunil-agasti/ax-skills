@@ -425,12 +425,24 @@ The agent will:
 
 ### Example prompts
 
+**General audit & fix:**
 - *"Audit this project for accessibility"*
 - *"Fix the accessibility issues"*
+- *"Fix the MUST violations"*
 - *"Audit just src/components/Header.tsx"*
-- *"Scan http://localhost:3000 for contrast issues"*
 - *"What accessibility rules do you check?"*
 - *"Show me only MUST violations"*
+
+**Color contrast (light + dark mode):**
+- *"Check color contrast on this project"*
+- *"Audit for contrast violations and fix what you can"*
+- *"Check color contrast on http://localhost:3000 in both light and dark mode"*
+- *"Check only dark mode contrast issues"*
+- *"Check color contrast in src/styles/theme.css"*
+
+**Running apps:**
+- *"Scan http://localhost:3000 for accessibility issues"*
+- *"Check contrast on http://localhost:8080 in dark mode"*
 
 ---
 
