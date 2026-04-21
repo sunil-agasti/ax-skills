@@ -94,6 +94,27 @@ ax audit .
 ax audit . --url http://localhost:3000
 ```
 
+### Check color contrast (light + dark mode)
+
+```bash
+# Full contrast check — renders pages in real browser, tests both light and dark mode
+ax audit . --format html
+
+# Check contrast on a running dev server
+ax audit . --url http://localhost:3000 --format html
+
+# Check only color contrast category
+ax audit . --category color-contrast --format html
+
+# Fast static-only contrast check (declared CSS values, no browser)
+ax audit . --category color-contrast --no-runtime
+
+# Check a single file
+ax audit-file src/styles/tokens.css
+```
+
+The runtime analyzer launches Chromium, renders each page in both `prefers-color-scheme: light` and `prefers-color-scheme: dark`, extracts real computed colors via `getComputedStyle()`, and calculates WCAG contrast ratios. Violations show the exact foreground/background RGB values and which element failed.
+
 ### Fix issues automatically
 
 ```bash

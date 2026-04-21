@@ -304,6 +304,63 @@ ax fix /path/to/project --apply</pre>
 ├── scoring/index.ts        Per-file, per-category, overall scoring
 └── report/html-reporter.ts Visual HTML report generator</pre>
 
+<!-- COLOR CONTRAST GUIDE -->
+<h2 class="section-break">Color Contrast Checking</h2>
+
+<div class="highlight">
+  <strong>ax is the only tool that checks color contrast in both light and dark mode automatically</strong> — using a real browser to get computed styles, not just declared CSS values.
+</div>
+
+<h3>Quick Commands</h3>
+<table>
+  <tr><th>Command</th><th>What it does</th></tr>
+  <tr><td><code>ax audit . --format html</code></td><td>Full contrast check — renders in Chromium, tests both light &amp; dark mode, opens HTML report</td></tr>
+  <tr><td><code>ax audit . --url http://localhost:3000</code></td><td>Check contrast on a running dev server</td></tr>
+  <tr><td><code>ax audit . --category color-contrast</code></td><td>Show only color contrast violations</td></tr>
+  <tr><td><code>ax audit . --no-runtime</code></td><td>Fast static-only check (declared CSS values, no browser)</td></tr>
+  <tr><td><code>ax audit-file src/styles/tokens.css</code></td><td>Check a single CSS file for contrast issues</td></tr>
+</table>
+
+<h3>How Runtime Contrast Works</h3>
+<div class="flow">
+  <div class="flow-box purple">
+    <div class="title">Launch Chromium</div>
+    <div class="desc">Headless, once per audit</div>
+  </div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-box">
+    <div class="title">Light Mode</div>
+    <div class="desc">prefers-color-scheme: light</div>
+  </div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-box red">
+    <div class="title">Dark Mode</div>
+    <div class="desc">prefers-color-scheme: dark</div>
+  </div>
+  <div class="flow-arrow">&rarr;</div>
+  <div class="flow-box green">
+    <div class="title">Contrast Report</div>
+    <div class="desc">Exact RGB + ratio per element</div>
+  </div>
+</div>
+
+<p>For each page, the runtime analyzer:</p>
+<ol>
+  <li>Walks every text node in the rendered DOM</li>
+  <li>Calls <code>getComputedStyle()</code> to get the actual foreground color</li>
+  <li>Walks the ancestor chain to find the effective background color (compositing semi-transparent layers)</li>
+  <li>Calculates the WCAG contrast ratio</li>
+  <li>Reports violations with exact RGB values and the element selector</li>
+</ol>
+
+<h3>Contrast Thresholds (WCAG AA)</h3>
+<table>
+  <tr><th>Element Type</th><th>Minimum Ratio</th><th>Rule</th></tr>
+  <tr><td>Normal text (&lt;18pt or &lt;14pt bold)</td><td><strong>4.5:1</strong></td><td>CC-001</td></tr>
+  <tr><td>Large text (&ge;18pt or &ge;14pt bold)</td><td><strong>3:1</strong></td><td>CC-002</td></tr>
+  <tr><td>Non-text UI elements (borders, icons, controls)</td><td><strong>3:1</strong></td><td>CC-003</td></tr>
+</table>
+
 <!-- HOW IT WORKS -->
 <h2 class="section-break">How It Works</h2>
 
